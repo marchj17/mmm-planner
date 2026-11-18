@@ -25,6 +25,8 @@ All data in this project is simulated. No real company spend or sales data is us
 | Same equations as the model | Yes | Assumption | **This is the best case for the model.** Its assumptions are exactly true here. Real data never works that way, so accuracy here is an upper bound on what to expect in practice. |
 | Weeks before the data starts | Treated as zero spend | Assumption | Simplicity; matches how a model sees the data when no earlier history is supplied. Causes a small dip in the first few weeks. |
 | Market-to-market spend differences | Each market gets its own spend level and its own week-to-week timing | Assumption | Needed so the model can separate media effects from national trends. Real brands do vary spend by market, but the amounts here are invented. |
+| Week-to-week spend wobble | Random drift that carries over, with persistence 0.6 | Assumption | Real budgets drift rather than jumping at random each week. 0.6 means about 60% of one week's deviation carries into the next. Sizes per channel are in the channel section. |
+| Start date | Monday, January 2, 2023 | Assumption | The dates are fictional. They only set where seasonal peaks and promotions fall. |
 | Random seed | 20261117 | n/a | Makes the dataset reproducible: rerunning the script gives identical data. |
 
 ## Financial services: Quillmont Bank (regional bank)
@@ -74,6 +76,20 @@ sourced "typical bank" media plan.**
 
 Costs per 1,000 impressions get ±5% random week-to-week variation (assumption).
 
+**How much spend varies (all assumptions).** Both numbers are standard deviations on a log
+scale, so 0.30 means a typical market sits about 30% above or below average.
+
+| Channel | Market-to-market spread | Week-to-week noise | Rationale |
+|---|---|---|---|
+| Paid search | 0.30 | 0.15 | Search follows demand, so it is steadier from week to week. |
+| Paid social | 0.30 | 0.25 | Always-on budgets that get adjusted often. |
+| Programmatic display | 0.30 | 0.25 | Same as social. |
+| Online video | 0.30 | 0.20 | Flights already create most of the variation. |
+| TV | 0.35 | 0.20 | Set a little higher, assuming local TV buys differ more by market (not sourced). Flights create most of the weekly variation. |
+
+Without this variation the model could not separate the channels from each other or from
+seasonality. Real data may have more or less of it.
+
 ### True channel effects (the answers the model is scored against)
 
 | Channel | Weekly carryover (decay) | Decay label | Saturation point (`true_ec`) | True average cost per account |
@@ -97,7 +113,9 @@ Costs per 1,000 impressions get ±5% random week-to-week variation (assumption).
 
 ### Resulting numbers (from the simulation, not inputs)
 
-These follow from the assumptions above. They are not benchmarks.
+These follow from the assumptions above. They are not benchmarks. Marginal cost is measured
+by raising one channel's spend 1% in every week and market, then dividing the extra spend
+by the extra accounts.
 
 | Channel | Average cost per account | Marginal cost per account (next dollar) |
 |---|---|---|

@@ -105,5 +105,5 @@ mmm-planner/
 
 ## Current status
 - Phase 0 complete (2026-11-17): Python 3.13.17 venv in `.venv`, Git + private GitHub repo `marchj17/mmm-planner`, VS Code.
-- Phase 1 in progress: `src/simulate.py` and the financial services config (Quillmont Bank) are written; the other six categories are draft entries.
+- Phase 1 complete (2026-11-18): `src/simulate.py` generates the financial services dataset (Quillmont Bank, 10 markets × 156 weeks, 5 channels), ground truth and charts. Every parameter is in `docs/assumptions.md`. The other six categories are draft entries. Finer channel splits (OOH, social platforms, CTV, audio) are deferred until after Phase 3.
 - Machine is an Intel Mac. Current Meridian (TensorFlow 2.21) has no Intel Mac build, so fitting will need to happen elsewhere (Google Colab is the leading option). Decide before Phase 2.
