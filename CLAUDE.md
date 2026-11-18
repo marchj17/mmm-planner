@@ -1,0 +1,107 @@
+# Media Budget Scenario Planner — project brief
+
+## What this is
+A portfolio project. It answers a question marketing leaders ask all the time: "If we move money from one channel to another, what happens?"
+
+It has three parts:
+1. **A simulated media dataset** for a fictional brand, built with known "true" channel effects.
+2. **A marketing mix model (MMM)** fit to that data, using Google's open-source Meridian.
+3. **A scenario planner** that lets a non-analyst pick an industry category from a dropdown, move budget between channels and see the projected effect, with uncertainty shown.
+
+**The angle that makes this project credible:** because we generate the data, we know the true answer. The case study shows how close the model gets to the truth, and where it misses. That's more honest and more convincing than a model fit to data nobody can check.
+
+## Who I'm working with
+- John: brand strategist with about 10 years in agency, in-house and political communications. M.S. in Creative Brand Management, B.A. in Mathematical Economics.
+- **New to Python** (first used it in Nov 2026). Comfortable with the math concepts; not yet with tooling.
+- Building this on his **personal computer and accounts**. It must not touch employer data or systems.
+
+## How to work with John
+- **Ask which operating system and computer he's using before giving any setup commands.**
+- Before each step, say in 2–3 plain sentences what we're doing and why. After it runs, say what output to look for and what "good" looks like.
+- Give exact terminal commands, one at a time, and say where to run them. Expect beginner issues (paths with spaces, `python` vs `python3`, virtual environments) and explain fixes plainly.
+- Keep steps small. Get one thing working before adding the next.
+- Ask before installing large packages or anything system-wide.
+- Explain MMM concepts briefly the first time they come up (see the glossary below). He knows the math; connect terms to it.
+- He prefers direct, honest feedback over reassurance. If something is a bad idea or the results are weak, say so.
+
+## Hard rules
+1. **Simulated data only.** Never use or ask for real company spend or sales data.
+2. **Never fabricate statistics, benchmarks or research.** Any real-world number used in the simulation (typical channel ROI ranges, adstock decay rates, etc.) needs a cited source in `docs/assumptions.md`. If there's no source, label it clearly as an assumption.
+3. **Verify tool details before using them.** Check Meridian's current install instructions, supported Python versions and API in its official GitHub repo and docs. Don't rely on memory, because the library changes.
+4. **Every assumption goes in `docs/assumptions.md`** with a one-line rationale.
+5. **Commit after each working step** with a plain-English message.
+6. Be upfront about MMM limits in all written output: correlational modeling, sensitivity to priors and assumptions, and results that depend on data quality.
+
+## Tech plan (confirm each piece before committing to it)
+- **Language:** Python, in a virtual environment.
+- **Model:** Google Meridian (Bayesian MMM). If installation or fitting turns out to be impractical on John's machine, stop and discuss alternatives (for example, PyMC-Marketing) before switching. Don't switch silently.
+- **Scenario planner front end:** Streamlit, unless there's a clearly better simple option. Confirm with John first.
+- **Version control:** Git, with a GitHub repo. It will eventually be public, so keep it clean and never commit secrets.
+
+## Categories (users choose one from a dropdown)
+Each category is a **preset**: one fictional brand with its own simulated dataset, channel mix, outcome metric, seasonality and fitted model. Brand names are invented and must not resemble real companies. Check names before using them.
+
+| Category | Fictional brand type | Outcome metric (draft) | What should make it different (draft; source or label as assumption) |
+|---|---|---|---|
+| Financial services | Regional bank | New checking accounts | Heavy search and direct-response digital; promotions such as sign-up bonuses |
+| Healthcare | Regional health system | Appointment requests | Brand TV/OOH plus search; strong seasonal patterns (e.g., flu season, open enrollment) |
+| Automotive | Regional dealer group | Test drive bookings / leads | Heavy TV and radio; sales-event spikes; model-year timing |
+| Car insurance | Regional auto insurer | Online quotes started | Heavy TV and search; quote volume tied to price competition |
+| Quick-service restaurants | Regional burger chain | Transactions | High broadcast and social reach; short-lived limited-time offers |
+| Retail (omnichannel) | Home goods retailer | Online + in-store sales | Strong Q4 holiday peak; heavy promotions |
+| Higher education | Private university | Applications | Long consideration cycle; seasonality tied to application deadlines |
+
+Shared rules for every category:
+- About 2–3 years of weekly data.
+- Channels are drawn from: TV, radio, out-of-home, paid search, paid social, online video, programmatic display. Each category uses the channels that are realistic for it, not necessarily all seven.
+- Include baseline demand, seasonality, one or two non-media factors (such as a promotion or a competitor event), adstock (carryover), saturation (diminishing returns) and noise.
+- **Store each category's settings in one config file** (`config/categories.yaml`), not hard-coded. Adding a category should mean adding a config entry, not rewriting code.
+- Save each category's **ground-truth parameters** so its model can be scored against them.
+- Category-specific claims (seasonality, typical channel mix, carryover) need a source in `docs/assumptions.md` or a clear "assumption" label. The table above is a draft starting point, not research.
+
+**Build order:** get **one category** (financial services) working end to end through Phase 4 before adding the rest. Fitting a Bayesian model takes time and computing power. Seven categories means seven fits, so models are fit ahead of time and saved. The app loads saved results; it never fits a model live.
+
+## Phases
+**Phase 0: Setup.** Confirm OS. Install Python if needed, create the project folder and virtual environment, set up Git and GitHub, and run a hello-world script. Done when John can run a script and commit it on his own.
+
+**Phase 1: Data simulator.** Write a script that generates a dataset from the settings in `config/categories.yaml`. Set up the config for all seven categories, but fill in and test financial services only. Plot each channel's spend and the outcome over time so the data looks plausible. Done when the dataset, a ground-truth file and charts exist, and every parameter is listed in `docs/assumptions.md`.
+
+**Phase 2: Fit the model.** Install Meridian (verify the instructions first), fit it to the simulated data and run its diagnostics. Done when the model fits and John can explain what the diagnostics say.
+
+**Phase 3: Validate against the truth.** Compare estimated ROI, response curves and carryover with the ground truth. Chart where the model gets it right and wrong. This chart is the centerpiece of the case study.
+
+**Phase 4: Scenario planner.** Build the front end with the category dropdown (financial services only at first), sliders or inputs for channel budgets, projected outcome with uncertainty ranges, response curves showing where each channel saturates, and a comparison to the current split. Built for a marketing VP, not a data scientist.
+
+**Phase 5: Add the remaining categories.** Fill in each category's config, generate its data, fit and validate its model, and add it to the dropdown, one at a time. If a category's model validates poorly, say so. Either fix it or leave it out instead of shipping it.
+
+**Phase 6: Case study and README.** Problem, approach, what the model recovered, what it missed, what a real implementation would need (real data, lift tests to calibrate, analyst support), and screenshots or a short screen recording.
+
+**Stretch:** Calibrate the model with a simulated lift test (incrementality experiment) used as a prior, and show how that changes accuracy.
+
+## Suggested repo layout
+```
+mmm-planner/
+  CLAUDE.md
+  README.md
+  docs/assumptions.md
+  docs/case-study.md
+  config/categories.yaml   # one entry per category preset
+  data/            # generated data, one file per category (decide whether to commit it)
+  models/          # saved model fits, one per category
+  src/simulate.py
+  src/fit_model.py
+  src/validate.py
+  app/             # scenario planner front end
+  notebooks/       # optional exploration
+```
+
+## Glossary (explain these when they first come up)
+- **Adstock / carryover:** advertising's effect lingers after the spend stops and decays over time.
+- **Saturation / diminishing returns:** each extra dollar in a channel produces less than the one before.
+- **ROI vs. marginal ROI:** average return on all the spend vs. the return on the next dollar. Budget decisions should use marginal ROI.
+- **Priors:** the model's starting beliefs about parameters before it sees the data. Bayesian MMMs need them, and they shape the results.
+- **Credible interval:** the model's uncertainty range for an estimate.
+- **Response curve:** the predicted outcome at each spend level for one channel.
+
+## Current status
+Phase 0 hasn't started yet.

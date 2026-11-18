@@ -1,0 +1,19 @@
+# Python virtual environment (rebuildable, machine-specific)
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Mac system files
+.DS_Store
+
+# Secrets and local settings: never commit these
+.env
+*.env
+
+# Editor settings
+.vscode/
+
+# Personal notes, not part of the project
+karpathy-guidelines.md
