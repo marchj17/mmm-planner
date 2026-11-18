@@ -1,0 +1,162 @@
+# Category presets for the Media Budget Scenario Planner.
+#
+# Each entry under `categories` is one fictional brand with its own simulated
+# dataset. Adding a category means adding an entry here, not changing code.
+#
+# Every number below is either sourced or labeled as an assumption in
+# docs/assumptions.md. Nothing here is real company data.
+
+# Settings shared by every category unless a category overrides them.
+defaults:
+  n_weeks: 156               # 3 years of weekly data
+  start_date: "2023-01-02"   # a Monday; dates are fictional
+  n_geos: 10                 # number of fictional markets
+  random_seed: 20261117      # fixed seed so the data is reproducible
+  max_lag: 8                 # weeks of carryover; Meridian's default
+  hill_slope_default: 1.0    # Meridian's default slope prior is fixed at 1
+
+categories:
+
+  financial_services:
+    status: active
+    label: "Financial services"
+    brand: "Quillmont Bank"            # fictional; name check in docs/assumptions.md
+    brand_type: "Regional bank"
+    outcome: "new_checking_accounts"
+    outcome_label: "New checking accounts"
+
+    geos:
+      total_population: 6000000        # people across all 10 markets
+      size_spread: 0.6                 # log-scale spread of market sizes
+
+    baseline:
+      weekly_rate_per_100k: 25         # accounts per 100k people per week with no media
+      geo_spread: 0.15                 # log-scale market-to-market differences
+      trend_per_year: 0.03             # +3% a year underlying growth
+      seasonal_bumps:                  # each bump: peak week of year, size, width (weeks)
+        - {name: "new year and tax season", peak_week: 6, size: 0.12, width: 5}
+        - {name: "back to school", peak_week: 34, size: 0.06, width: 3}
+      noise_cv: 0.08                   # random noise, as a share of expected accounts
+
+    controls:
+      signup_bonus:                    # the bank's own promotion, same in every market
+        windows: [{start_week: 10, length: 6}, {start_week: 37, length: 6}]
+        lift: 0.15                     # +15% to baseline accounts while it runs
+      competitor_promo:                # a rival's promotion, market by market
+        windows_per_year: 2
+        length: 4
+        effect: -0.08                  # -8% to baseline accounts while it runs
+
+    channels:
+      paid_search:
+        label: "Paid search"
+        annual_spend: 2000000
+        cpm: 40                        # cost per 1,000 impressions
+        pattern: demand_following      # spend rises with seasonal demand and promos
+        geo_spread: 0.30
+        weekly_noise: 0.15
+        promo_spend_boost: 1.30
+        true_decay: 0.10
+        true_ec: 0.4
+        true_cost_per_account: 150
+      paid_social:
+        label: "Paid social"
+        annual_spend: 1200000
+        cpm: 9
+        pattern: always_on
+        geo_spread: 0.30
+        weekly_noise: 0.25
+        promo_spend_boost: 1.30
+        true_decay: 0.20
+        true_ec: 1.0
+        true_cost_per_account: 300
+      programmatic_display:
+        label: "Programmatic display"
+        annual_spend: 600000
+        cpm: 4
+        pattern: always_on
+        geo_spread: 0.30
+        weekly_noise: 0.25
+        promo_spend_boost: 1.0
+        true_decay: 0.15
+        true_ec: 1.2
+        true_cost_per_account: 500
+      online_video:
+        label: "Online video"
+        annual_spend: 800000
+        cpm: 20
+        pattern: flighted
+        flight_on_weeks: 8
+        flight_off_weeks: 5
+        geo_spread: 0.30
+        weekly_noise: 0.20
+        promo_spend_boost: 1.0
+        true_decay: 0.30
+        true_ec: 1.0
+        true_cost_per_account: 400
+      tv:
+        label: "TV"
+        annual_spend: 1400000
+        cpm: 25
+        pattern: flighted
+        flight_on_weeks: 6
+        flight_off_weeks: 4
+        geo_spread: 0.35
+        weekly_noise: 0.20
+        promo_spend_boost: 1.0
+        true_decay: 0.60
+        true_ec: 2.5
+        true_cost_per_account: 350
+
+  # ---------------------------------------------------------------------------
+  # Draft entries. Filled in during Phase 5, one at a time. Brand names will be
+  # invented and checked before use. Channel lists are drafts, not research.
+  # ---------------------------------------------------------------------------
+
+  healthcare:
+    status: draft
+    label: "Healthcare"
+    brand_type: "Regional health system"
+    outcome: "appointment_requests"
+    draft_channels: [tv, out_of_home, paid_search, paid_social]
+    notes: "Brand TV/OOH plus search; seasonal patterns such as flu season and open enrollment."
+
+  automotive:
+    status: draft
+    label: "Automotive"
+    brand_type: "Regional dealer group"
+    outcome: "test_drive_bookings"
+    draft_channels: [tv, radio, paid_search, paid_social, online_video]
+    notes: "Heavy TV and radio; sales-event spikes; model-year timing."
+
+  car_insurance:
+    status: draft
+    label: "Car insurance"
+    brand_type: "Regional auto insurer"
+    outcome: "online_quotes_started"
+    draft_channels: [tv, paid_search, paid_social, online_video]
+    notes: "Heavy TV and search; quote volume tied to price competition."
+
+  quick_service_restaurants:
+    status: draft
+    label: "Quick-service restaurants"
+    brand_type: "Regional burger chain"
+    outcome: "transactions"
+    draft_channels: [tv, radio, paid_social, online_video, out_of_home]
+    notes: "High broadcast and social reach; short-lived limited-time offers."
+
+  retail:
+    status: draft
+    label: "Retail (omnichannel)"
+    brand_type: "Home goods retailer"
+    outcome: "online_and_in_store_sales"
+    draft_channels: [tv, paid_search, paid_social, programmatic_display, online_video]
+    notes: "Strong Q4 holiday peak; heavy promotions."
+
+  higher_education:
+    status: draft
+    label: "Higher education"
+    brand_type: "Private university"
+    outcome: "applications"
+    draft_channels: [paid_search, paid_social, online_video, programmatic_display]
+    notes: "Long consideration cycle; seasonality tied to application deadlines."

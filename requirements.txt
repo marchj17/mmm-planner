@@ -1,0 +1,6 @@
+# Packages for the data simulator (Phase 1). Install inside the venv with:
+#   python -m pip install -r requirements.txt
+numpy==2.5.5
+pandas==3.1.1
+matplotlib==3.11.2
+PyYAML==6.0.3

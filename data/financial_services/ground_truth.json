@@ -1,0 +1,103 @@
+{
+  "category": "financial_services",
+  "brand": "Quillmont Bank",
+  "outcome": "new_checking_accounts",
+  "random_seed": 20261117,
+  "n_weeks": 156,
+  "n_geos": 10,
+  "max_lag": 8,
+  "notes": [
+    "Simulated data. Not real company data.",
+    "Incremental outcome = expected outcome with the channel minus without it, over the simulated period (carryover past the last week is not counted).",
+    "Average cost = total spend / incremental outcome. Marginal cost = cost of one more incremental outcome at current spend (from a 1% spend increase).",
+    "true_ec is in Meridian's units: adstocked weekly impressions per person divided by the channel's median weekly impressions per person."
+  ],
+  "totals": {
+    "expected_outcome": 349526.9,
+    "media_driven_outcome": 73600.0,
+    "media_share_of_outcome": 0.2106,
+    "kpi_per_person_sd": 6.363488041825991e-05
+  },
+  "channels": {
+    "paid_search": {
+      "label": "Paid search",
+      "true_decay": 0.1,
+      "true_ec": 0.4,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 6.11730386418324e-05,
+      "effect_in_meridian_kpi_scale": 0.9613130132366668,
+      "median_weekly_impressions_per_person": 0.1619100660597242,
+      "total_spend": 6000000.01,
+      "annual_spend": 2000000.0,
+      "incremental_outcome": 40000.0,
+      "average_cost_per_incremental_outcome": 150.0,
+      "marginal_cost_per_incremental_outcome": 510.39,
+      "share_of_total_outcome": 0.1144,
+      "share_of_media_outcome": 0.5435
+    },
+    "paid_social": {
+      "label": "Paid social",
+      "true_decay": 0.2,
+      "true_ec": 1.0,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 2.38189994924261e-05,
+      "effect_in_meridian_kpi_scale": 0.3743072876992676,
+      "median_weekly_impressions_per_person": 0.3301611040767342,
+      "total_spend": 3599999.88,
+      "annual_spend": 1199999.96,
+      "incremental_outcome": 12000.0,
+      "average_cost_per_incremental_outcome": 300.0,
+      "marginal_cost_per_incremental_outcome": 684.52,
+      "share_of_total_outcome": 0.0343,
+      "share_of_media_outcome": 0.163
+    },
+    "programmatic_display": {
+      "label": "Programmatic display",
+      "true_decay": 0.15,
+      "true_ec": 1.2,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 8.740564707513177e-06,
+      "effect_in_meridian_kpi_scale": 0.1373549325474192,
+      "median_weekly_impressions_per_person": 0.47992200548751385,
+      "total_spend": 1800000.0,
+      "annual_spend": 600000.0,
+      "incremental_outcome": 3600.0,
+      "average_cost_per_incremental_outcome": 500.0,
+      "marginal_cost_per_incremental_outcome": 927.94,
+      "share_of_total_outcome": 0.0103,
+      "share_of_media_outcome": 0.0489
+    },
+    "online_video": {
+      "label": "Online video",
+      "true_decay": 0.3,
+      "true_ec": 1.0,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 1.882204816394946e-05,
+      "effect_in_meridian_kpi_scale": 0.2957819365768543,
+      "median_weekly_impressions_per_person": 0.18250272034820458,
+      "total_spend": 2400000.01,
+      "annual_spend": 800000.0,
+      "incremental_outcome": 6000.0,
+      "average_cost_per_incremental_outcome": 400.0,
+      "marginal_cost_per_incremental_outcome": 790.25,
+      "share_of_total_outcome": 0.0172,
+      "share_of_media_outcome": 0.0815
+    },
+    "tv": {
+      "label": "TV",
+      "true_decay": 0.6,
+      "true_ec": 2.5,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 6.803560811928156e-05,
+      "effect_in_meridian_kpi_scale": 1.0691559043105998,
+      "median_weekly_impressions_per_person": 0.2877256558533311,
+      "total_spend": 4200000.1,
+      "annual_spend": 1400000.03,
+      "incremental_outcome": 12000.0,
+      "average_cost_per_incremental_outcome": 350.0,
+      "marginal_cost_per_incremental_outcome": 457.33,
+      "share_of_total_outcome": 0.0343,
+      "share_of_media_outcome": 0.163
+    }
+  }
+}
