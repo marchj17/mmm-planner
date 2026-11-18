@@ -1,0 +1,18 @@
+// Setup for the GitHub codespace where the model is fit (Phase 2).
+// When the codespace is created, this builds a Linux machine with Python 3.12,
+// makes a virtual environment in .venv and installs requirements-fit.txt.
+// Python 3.12 is the version Meridian's install guide and README both support.
+{
+  "name": "mmm-planner model fitting",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "python -m venv .venv && .venv/bin/python -m pip install -r requirements-fit.txt",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
+        "python.terminal.activateEnvironment": true
+      }
+    }
+  }
+}

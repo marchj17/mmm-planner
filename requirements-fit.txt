@@ -1,0 +1,7 @@
+# Packages for fitting the model (Phase 2). These install in the GitHub codespace,
+# not on the Mac: Meridian needs TensorFlow 2.21, which has no Intel Mac build.
+# Meridian also needs older numpy, pandas and matplotlib than the simulator uses,
+# so this list is kept separate from requirements.txt.
+# The codespace installs it automatically (see .devcontainer/devcontainer.json).
+google-meridian==2.2.0
+PyYAML==6.0.3
