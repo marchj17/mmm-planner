@@ -3,5 +3,6 @@
 # Meridian also needs older numpy, pandas and matplotlib than the simulator uses,
 # so this list is kept separate from requirements.txt.
 # The codespace installs it automatically (see .devcontainer/devcontainer.json).
-google-meridian==2.2.0
+# The [schema] add-on provides Meridian's recommended way to save a fitted model.
+google-meridian[schema]==2.2.0
 PyYAML==6.0.3

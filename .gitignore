@@ -17,3 +17,11 @@ __pycache__/
 
 # Personal notes, not part of the project
 karpathy-guidelines.md
+
+# Saved model files: possibly too large for GitHub (100 MB limit).
+# Kept out until we've checked their size. Summaries and diagnostics are committed.
+models/**/*.binpb
+models/**/*.pkl
+
+# Pipeline test runs (estimates not usable)
+models/*/quick_test/
