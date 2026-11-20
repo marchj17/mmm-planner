@@ -12,7 +12,7 @@ Run from the project folder, with the codespace's virtual environment active:
 --quick           Runs every step with a very short sampling run (a few minutes),
                   so problems show up before the long run. Its numbers are NOT
                   usable estimates. Output: models/<category>/quick_test/
-(no option)       The full fit (about 2 hours on a 2-core codespace).
+(no option)       The full fit (about 30 minutes on a 2-core codespace).
                   Output: models/<category>/
 --diagnostics-only  Reloads the saved full fit and rewrites the diagnostics,
                   without refitting.
@@ -21,6 +21,12 @@ Run from the project folder, with the codespace's virtual environment active:
                   whether divergences are distorting the results. Output goes
                   to models/<category>/target_accept_X/ so earlier fits are kept.
                   Combine with --diagnostics-only to reload that fit.
+--aks             Uses Meridian's Automatic Knot Selection: instead of a separate
+                  baseline for every week, the baseline bends only at a smaller
+                  set of weeks chosen from the data. Google's docs recommend
+                  starting with this. Every control is included, because a
+                  national one (like the sign-up bonus) is no longer absorbed by
+                  weekly effects. Output goes to models/<category>/aks/.
 """
 
 import argparse
@@ -33,6 +39,7 @@ from pathlib import Path
 
 import arviz as az
 import meridian
+import numpy as np
 import pandas as pd
 from immutabledict import immutabledict  # installed with Meridian
 from meridian.analysis import analyzer, summarizer, visualizer
@@ -79,6 +86,18 @@ def geo_varying_controls(df, control_cols):
         same_everywhere = (df.groupby("time")[col].nunique() == 1).all()
         (dropped if same_everywhere else keep).append(col)
     return keep, dropped
+
+
+def describe_knots(mmm, df):
+    """Where the model's baseline is allowed to bend ("knots")."""
+    try:
+        locations = [int(i) for i in np.asarray(mmm.knot_info.knot_locations)]
+    except Exception as err:  # noqa: BLE001 - informational only, never stop a fit
+        return f"could not read ({type(err).__name__}: {err})"
+    weeks = sorted(df["time"].unique())
+    if len(locations) == len(weeks):
+        return f"{len(locations)} (one per week)"
+    return f"{len(locations)}, at weeks starting " + ", ".join(weeks[i] for i in locations)
 
 
 def build_input_data(cfg, df, controls):
@@ -250,14 +269,20 @@ def main():
     parser.add_argument("--target-accept", type=float,
                         help=f"sampler target acceptance (default "
                              f"{MERIDIAN_DEFAULT_TARGET_ACCEPT}); higher = smaller steps")
+    parser.add_argument("--aks", action="store_true",
+                        help="use Meridian's Automatic Knot Selection for the baseline")
     args = parser.parse_args()
 
     cfg = load_category(args.config, args.category)
     out_dir = PROJECT_ROOT / "models" / args.category
     if args.quick:
         out_dir = out_dir / "quick_test"
-    elif args.target_accept is not None:
-        out_dir = out_dir / f"target_accept_{args.target_accept:g}"
+    else:
+        parts = ((["aks"] if args.aks else [])
+                 + ([f"target_accept_{args.target_accept:g}"]
+                    if args.target_accept is not None else []))
+        if parts:
+            out_dir = out_dir / "_".join(parts)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if args.diagnostics_only:
@@ -270,10 +295,18 @@ def main():
     run = QUICK_RUN if args.quick else FULL_RUN
     data_path = PROJECT_ROOT / "data" / args.category / "simulated_data.csv"
     df = pd.read_csv(data_path)
-    controls, dropped = geo_varying_controls(df, list(cfg["controls"]))
+    if args.aks:
+        # With fewer knots, a national control is no longer absorbed by weekly
+        # effects, and the sign-up bonus affects both spending and accounts.
+        controls, dropped = list(cfg["controls"]), []
+    else:
+        controls, dropped = geo_varying_controls(df, list(cfg["controls"]))
+    baseline = ("automatic knot selection" if args.aks
+                else "one baseline per week (Meridian's default for geo models)")
 
     print(f"Category: {cfg['label']} ({cfg['brand']})")
     print(f"Mode: {'QUICK TEST (estimates not usable)' if args.quick else 'full fit'}")
+    print(f"Baseline: {baseline}")
     print(f"Data: {len(df):,} rows from {data_path.relative_to(PROJECT_ROOT)}")
     print(f"Controls used: {', '.join(controls) or 'none'}")
     if dropped:
@@ -285,9 +318,12 @@ def main():
     # Default settings throughout. Because the outcome isn't revenue, Meridian's
     # default prior expects paid media to drive about 40% of the outcome
     # (standard deviation 20%). The true share in this data is about 21%.
-    mmm = model.Meridian(input_data=input_data, model_spec=spec.ModelSpec())
+    mmm = model.Meridian(input_data=input_data,
+                         model_spec=spec.ModelSpec(enable_aks=args.aks))
     print(f"Meridian sees {mmm.n_geos} markets, {mmm.n_times} weeks, "
-          f"{mmm.n_media_channels} media channels.\n")
+          f"{mmm.n_media_channels} media channels.")
+    knots = describe_knots(mmm, df)
+    print(f"Baseline knots: {knots}\n")
 
     start = time.perf_counter()
     mmm.sample_prior(PRIOR_DRAWS, seed=SEED)
@@ -321,6 +357,8 @@ def main():
         "sampler target acceptance": target_accept,
         "sampling minutes": round(fit_minutes, 1),
         "cpu cores": os.cpu_count(),
+        "baseline": baseline,
+        "baseline knots": knots,
         "controls used": ", ".join(controls) or "none",
         "controls left out": ", ".join(dropped) or "none",
         "priors": "Meridian defaults (total paid media contribution prior: "
@@ -333,9 +371,13 @@ def main():
     write_diagnostics(mmm, out_dir, info)
 
     if args.quick:
-        estimate = fit_minutes * steps(FULL_RUN) / steps(QUICK_RUN)
-        print(f"\nRough estimate for the full fit: about {estimate:.0f} minutes "
-              f"of sampling, plus a few minutes for diagnostics.")
+        # Chains run together as one batch, so time grows mainly with steps per
+        # chain. Measured on Fit 1: the full run took about 13x the quick run.
+        per_chain = (steps(FULL_RUN) / FULL_RUN["n_chains"]) / (
+            steps(QUICK_RUN) / QUICK_RUN["n_chains"])
+        print(f"\nRough estimate for the full fit: {fit_minutes * per_chain:.0f}-"
+              f"{fit_minutes * per_chain * 1.5:.0f} minutes of sampling, plus a few "
+              f"minutes for diagnostics.")
 
 
 if __name__ == "__main__":
