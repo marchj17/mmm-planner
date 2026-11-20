@@ -24,6 +24,7 @@ categories:
     brand_type: "Regional bank"
     outcome: "new_checking_accounts"
     outcome_label: "New checking accounts"
+    planner_model: aks                 # fit the scenario planner uses: models/<category>/aks/
 
     geos:
       total_population: 6000000        # people across all 10 markets

@@ -230,6 +230,23 @@ search's average cost per account ($168 vs. $197; true $150). Fit 1 is kept for 
 
 ---
 
+## Scenario planner (Phase 4)
+
+The planner (`app/planner.py`, math in `app/scenario.py`) reads the main model's exported
+draws. It never fits a model.
+
+| Item | Value | Label | Rationale |
+|---|---|---|---|
+| Model used | The fit named by `planner_model` in `config/categories.yaml` (financial services: automatic knots) | n/a | Phase 3 decision. Keeping it in the config means a category change is a config edit. |
+| How a budget change works | Each channel's spend is scaled up or down with its historical timing pattern (flights, markets, seasons) | Sourced [M11] | This is how Meridian defines a response curve. A real plan could change timing too, which the planner can't show. |
+| Budget range | $0 to 2x each channel's current spend | Assumption | The exported curves stop at 2x. Beyond that, the planner would be guessing, so it refuses. |
+| Between grid points | Straight-line interpolation between 5% steps of spend | Assumption | The curves are smooth, so this adds little error at this spacing. |
+| Uncertainty ranges | 5th to 95th percentile across 500 model draws (a 90% range) | Assumption | 90% matches Meridian's default [M12]. The 500 draws are spread evenly across the fit's 10,000. Each draw is one consistent version of all five channels, so ranges on totals stay honest when money moves between channels. |
+| "Next account" cost | 1 / the curve's slope, measured one grid step (5% of current spend) on each side | Assumption | At today's spend it matches the simulation's true marginal costs to within 1% for every channel. |
+| Current spend | Rounded to the nearest $1,000 | Assumption | Matches the sliders exactly. The exported values carry cents of rounding error. |
+
+---
+
 ## Limits to keep in mind
 
 - Marketing mix modeling finds correlations in historical data. It does not run experiments,
@@ -278,3 +295,10 @@ search's average cost per account ($168 vs. $197; true $150). Fit 1 is kept for 
 - **[M10]** Google Meridian 2.2.0 source code, `meridian/model/knots.py` (AKS fits a spline
   to the population-scaled KPI and selects knots by AIC).
   https://github.com/google/meridian/blob/v2.2.0/meridian/model/knots.py (accessed 2026-11-20)
+- **[M11]** Google Meridian 2.2.0 source code, `meridian/analysis/analyzer.py`,
+  `response_curves` (curves assume "the historical flighting pattern across geos and time
+  periods for each media channel").
+  https://github.com/google/meridian/blob/v2.2.0/meridian/analysis/analyzer.py (accessed 2026-11-19)
+- **[M12]** Google Meridian 2.2.0 source code, `meridian/constants.py`
+  (`DEFAULT_CONFIDENCE_LEVEL = 0.9`).
+  https://github.com/google/meridian/blob/v2.2.0/meridian/constants.py (accessed 2026-11-19)

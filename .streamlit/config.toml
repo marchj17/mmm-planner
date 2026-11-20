@@ -1,0 +1,13 @@
+# Streamlit settings for the scenario planner (read when you run `streamlit run`
+# from the project folder).
+
+[browser]
+# Don't send usage statistics to Streamlit.
+gatherUsageStats = false
+
+[theme]
+# A light theme keeps the charts' colors consistent with the rest of the project.
+base = "light"
+primaryColor = "#2a78d6"
+backgroundColor = "#fcfcfb"
+textColor = "#0b0b0b"

@@ -1,6 +1,9 @@
-# Packages for the data simulator (Phase 1). Install inside the venv with:
+# Packages for the Mac: the data simulator (Phase 1), validation (Phase 3) and the
+# scenario planner (Phase 4). Install inside the venv with:
 #   python -m pip install -r requirements.txt
+# Model fitting uses a separate list (requirements-fit.txt) in the codespace.
 numpy==2.5.5
 pandas==3.1.1
 matplotlib==3.11.2
 PyYAML==6.0.3
+streamlit==1.67.0
