@@ -1,0 +1,46 @@
+Validation: Financial services (Quillmont Bank)
+Fit: models/financial_services/aks
+Estimates are posterior medians; intervals are 90% credible intervals.
+
+True value inside the model's 90% interval:
+  Average cost per account: 5 of 5 (missed: none)
+  Marginal cost per account: 3 of 5 (missed: Paid search, Paid social)
+  Carryover (weekly decay): 5 of 5 (missed: none)
+  Saturation point: 3 of 5 (missed: Paid search, TV)
+  Media share of accounts: estimate 20.2% (90%: 15.3-26.7%), true 21.1% -> inside
+
+Interval barely narrower than the prior's (at least 80% as wide), so the data pinned it down only loosely:
+  Paid search, saturation point: 94% of prior width
+  Paid social, carryover (weekly decay): 97% of prior width
+  Paid social, saturation point: 87% of prior width
+  Programmatic display, carryover (weekly decay): 96% of prior width
+  Programmatic display, saturation point: 93% of prior width
+  Online video, saturation point: 83% of prior width
+  TV, saturation point: 84% of prior width
+
+Cheapest next dollar (marginal cost per account, lowest first):
+  True  TV $457, Paid search $510, Paid social $685, Online video $790, Programmatic display $928
+  Model Paid search $292, Online video $596, TV $606, Programmatic display $1,117, Paid social $1,711
+
+Every estimate:
+               label          measure  truth  estimate  ci_lo    ci_hi  inside_90pct
+         Paid search         avg_cost 150.00    168.34 108.46   282.18          True
+         Paid search    marginal_cost 510.39    292.12 206.28   500.88         False
+         Paid search            decay   0.10      0.11   0.01     0.36          True
+         Paid search saturation_point   0.40      1.36   0.59     2.46         False
+         Paid social         avg_cost 300.00    529.64 199.92 1,552.32          True
+         Paid social    marginal_cost 684.52  1,710.73 706.51 5,848.72         False
+         Paid social            decay   0.20      0.56   0.07     0.96          True
+         Paid social saturation_point   1.00      0.63   0.13     1.90          True
+Programmatic display         avg_cost 500.00    419.82 146.47 1,280.91          True
+Programmatic display    marginal_cost 927.94  1,117.46 402.94 4,128.24          True
+Programmatic display            decay   0.15      0.62   0.09     0.96          True
+Programmatic display saturation_point   1.20      0.68   0.14     1.94          True
+        Online video         avg_cost 400.00    283.16 193.93   412.03          True
+        Online video    marginal_cost 790.25    596.45 385.21 1,195.35          True
+        Online video            decay   0.30      0.41   0.20     0.59          True
+        Online video saturation_point   1.00      0.84   0.23     1.93          True
+                  TV         avg_cost 350.00    336.77 221.46   518.21          True
+                  TV    marginal_cost 457.33    606.07 395.32 1,105.02          True
+                  TV            decay   0.60      0.55   0.37     0.69          True
+                  TV saturation_point   2.50      0.94   0.33     2.02         False

@@ -164,8 +164,9 @@ The standards come from Vehtari et al. [V1]: R-hat below 1.01 and effective samp
 | Media share of accounts (estimate) | 18.5% | 18.5% |
 | Cost per account, search / TV (estimate) | $209 / $335 | $211 / $335 |
 
-**Decision: use Fit 1** (`models/financial_services/`). Fit 2 is kept in
-`models/financial_services/target_accept_0.95/` as the robustness check.
+**Decision between these two: Fit 1** (`models/financial_services/`). Fit 2 is kept in
+`models/financial_services/target_accept_0.95/` as the robustness check. Fit 1 was later
+replaced as the main model by the automatic-knots model (next section).
 
 - Smaller steps cut divergences tenfold, and every media estimate moved by about 1% or less.
   So Fit 1's divergences weren't distorting the media estimates.
@@ -185,6 +186,47 @@ The standards come from Vehtari et al. [V1]: R-hat below 1.01 and effective samp
   baseline per week, the model can absorb week-to-week noise shared by all markets. A close
   fit is **not** evidence that the media estimates are right. Phase 3 checks them against
   the truth.
+
+### Second model: automatic knot selection (the main model from Phase 4 on)
+
+Meridian's knot guide says: "We recommend starting with AKS for most use cases" [M9]. So a
+second model was fit with Automatic Knot Selection (`python src/fit_model.py --aks`), saved
+in `models/financial_services/aks/`.
+
+| Item | Value | Label | Rationale |
+|---|---|---|---|
+| Baseline over time | Automatic Knot Selection: 38 knots chosen from the data | Sourced [M9], [M10] | Instead of one baseline per week, the baseline bends only at selected weeks. AKS fits a bendy line to the accounts data, pooled across markets, and keeps the bends that improve AIC (a fit score that penalizes extra parameters). |
+| Controls | Sign-up bonus and competitor promotion | Sourced [M9] | With fewer knots, a national variable is no longer absorbed by weekly effects. The bonus affects both accounts and the bank's search and social spend, and Meridian's guide says controls should be variables that affect both media and the outcome. |
+| Everything else | Same as Fit 1: default priors, sampling settings, seed | n/a | So the comparison isolates the baseline choice. |
+
+AKS put knots at the start and end of each sign-up bonus, so the baseline can partly take
+on the promotion's shape. The bonus control and the baseline compete to explain those
+weeks, so the model's separation of the two shouldn't be assumed to be clean.
+
+| | Fit 1: one baseline per week | Automatic knots: 38 knots |
+|---|---|---|
+| Worst R-hat: baseline | 1.05 | 1.016 |
+| Lowest bulk ESS, any parameter | 110 | 464 |
+| Divergent draws | 0.9% | 0.8% |
+| R-squared | 0.96 | 0.91 |
+| Sampling time (2-core codespace) | 30.5 min | 15.9 min |
+
+**Decision: the automatic-knots model is the main model**, and the scenario planner uses
+it. It meets the effective-sample-size standard, its baseline R-hat is close to the strict
+1.01 limit, it is Google's recommended starting point, and in Phase 3 it came closer to the
+truth on media's overall share of accounts (20.2% vs. Fit 1's 18.3%; true 21.1%) and on
+search's average cost per account ($168 vs. $197; true $150). Fit 1 is kept for comparison.
+
+**Known weaknesses of the automatic-knots model:**
+
+- 0.8% of kept draws are divergent, and the baseline's R-hat (1.016) is slightly above the
+  strict 1.01 limit.
+- Saturation points are barely learned from the data. Search and TV miss the truth (see
+  `models/financial_services/aks/validation/`).
+- It ranks paid search as the cheapest place for the next dollar; the truth is TV. Its
+  search marginal cost ($292 per account) is well below the true $510 and outside its 90%
+  interval. Fit 1 makes the same ranking mistake, which suggests the limit is what the data
+  can reveal, not the baseline setup.
 
 ---
 
@@ -230,3 +272,9 @@ The standards come from Vehtari et al. [V1]: R-hat below 1.01 and effective samp
 - **[V1]** Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., & Bürkner, P.-C. (2021).
   Rank-normalization, folding, and localization: An improved R-hat for assessing convergence
   of MCMC. *Bayesian Analysis*, 16(2), 667–718. https://arxiv.org/abs/1903.08008
+- **[M9]** Google Meridian, "Setting knots" (recommends starting with Automatic Knot
+  Selection; national variables are redundant when every time period has its own knot).
+  https://developers.google.com/meridian/docs/advanced-modeling/setting-knots (accessed 2026-11-20)
+- **[M10]** Google Meridian 2.2.0 source code, `meridian/model/knots.py` (AKS fits a spline
+  to the population-scaled KPI and selects knots by AIC).
+  https://github.com/google/meridian/blob/v2.2.0/meridian/model/knots.py (accessed 2026-11-20)
