@@ -1,0 +1,12 @@
+{
+  "category": "Financial services (Quillmont Bank)",
+  "mode": "full fit",
+  "fitted": "2026-11-20 02:01 UTC",
+  "meridian version": "2.2.0",
+  "sampling": "10 chains; adapt 1000, burn-in 500, keep 1000; 500 prior draws; seed 20261118",
+  "sampling minutes": 30.5,
+  "cpu cores": 2,
+  "controls used": "competitor_promo",
+  "controls left out": "signup_bonus",
+  "priors": "Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)"
+}
