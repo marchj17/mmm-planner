@@ -1,0 +1,15 @@
+{
+  "category": "Financial services (Quillmont Bank)",
+  "mode": "full fit",
+  "fitted": "2026-11-20 20:08 UTC",
+  "meridian version": "2.2.0",
+  "sampling": "10 chains; adapt 1000, burn-in 500, keep 1000; 500 prior draws; seed 20261118",
+  "sampler target acceptance": 0.85,
+  "sampling minutes": 15.9,
+  "cpu cores": 2,
+  "baseline": "automatic knot selection",
+  "baseline knots": "38, at weeks starting 2023-01-02, 2023-01-09, 2023-01-30, 2023-03-06, 2023-04-10, 2023-04-17, 2023-05-22, 2023-06-05, 2023-08-07, 2023-08-21, 2023-09-04, 2023-09-11, 2023-10-16, 2023-10-23, 2023-11-13, 2023-12-25, 2024-01-29, 2024-03-18, 2024-04-29, 2024-08-26, 2024-09-09, 2024-09-16, 2024-10-07, 2024-10-21, 2025-01-27, 2025-02-03, 2025-02-24, 2025-03-03, 2025-03-24, 2025-04-21, 2025-05-12, 2025-05-19, 2025-06-23, 2025-08-11, 2025-09-08, 2025-10-13, 2025-10-20, 2025-12-22",
+  "controls used": "signup_bonus, competitor_promo",
+  "controls left out": "none",
+  "priors": "Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)"
+}

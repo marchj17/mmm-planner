@@ -1,0 +1,122 @@
+category: Financial services (Quillmont Bank)
+mode: full fit
+fitted: 2026-11-20 20:08 UTC
+meridian version: 2.2.0
+sampling: 10 chains; adapt 1000, burn-in 500, keep 1000; 500 prior draws; seed 20261118
+sampler target acceptance: 0.85
+sampling minutes: 15.9
+cpu cores: 2
+baseline: automatic knot selection
+baseline knots: 38, at weeks starting 2023-01-02, 2023-01-09, 2023-01-30, 2023-03-06, 2023-04-10, 2023-04-17, 2023-05-22, 2023-06-05, 2023-08-07, 2023-08-21, 2023-09-04, 2023-09-11, 2023-10-16, 2023-10-23, 2023-11-13, 2023-12-25, 2024-01-29, 2024-03-18, 2024-04-29, 2024-08-26, 2024-09-09, 2024-09-16, 2024-10-07, 2024-10-21, 2025-01-27, 2025-02-03, 2025-02-24, 2025-03-03, 2025-03-24, 2025-04-21, 2025-05-12, 2025-05-19, 2025-06-23, 2025-08-11, 2025-09-08, 2025-10-13, 2025-10-20, 2025-12-22
+controls used: signup_bonus, competitor_promo
+controls left out: none
+priors: Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)
+
+== Convergence (R-hat; Meridian flags values above 1.2) ==
+          param  n_params  avg_r_hat  max_r_hat  percent_bad_r_hat row_idx_bad_r_hat col_idx_bad_r_hat
+0       alpha_m       5.0   1.000068   1.000991                0.0                []                []
+1       beta_gm      50.0   1.000513   1.011170                0.0                []                []
+2        beta_m       5.0   1.000368   1.001038                0.0                []                []
+3          ec_m       5.0   0.999864   1.000686                0.0                []                []
+4         eta_m       5.0   1.000782   1.003437                0.0                []                []
+5       gamma_c       2.0   1.000326   1.000638                0.0                []                []
+6      gamma_gc      20.0   1.000239   1.001917                0.0                []                []
+7   knot_values      38.0   1.014753   1.016032                0.0                []                []
+8          mu_t     156.0   1.015205   1.016309                0.0                []                []
+9         roi_m       5.0   1.000915   1.004496                0.0                []                []
+10        sigma       1.0   0.999462   0.999462                0.0                []                []
+11        tau_g      10.0   1.011455   1.015355                0.0                []                []
+12         xi_c       2.0   1.003652   1.005527                0.0                []                []
+
+== Sampler health ==
+Divergences in kept draws: 78 of 10,000 (0.78%)
+
+Effective sample size, lowest value in each parameter group (recommended: above 400)
+             min_bulk_ess  min_tail_ess
+alpha_m            8455.0        5641.0
+beta_gm             779.0        1502.0
+beta_m             9944.0        6820.0
+ec_m               6362.0        4751.0
+eta_m              1947.0        1691.0
+gamma_c           10892.0        6844.0
+gamma_gc           3238.0        6045.0
+knot_values         469.0        1045.0
+mu_t                464.0        1045.0
+roi_m              1366.0        3138.0
+sigma             14424.0        7006.0
+tau_g               541.0        1430.0
+xi_c               2283.0        3745.0
+
+== Meridian's health checks ==
+========================================
+Model Quality Checks
+========================================
+Overall Status: PASS
+Summary: Passed: No major quality issues were identified.
+Health Score: 100.0
+
+Check Results:
+----------------------------------------
+Convergence Check:
+  Status: PASS
+  Recommendation: The model has likely converged, as all parameters have R-hat values < 1.2.
+----------------------------------------
+Baseline Check:
+  Status: PASS
+  Recommendation: The posterior probability that the baseline is negative is 0.00. We recommend visually inspecting the baseline time series in the Model Fit charts to confirm this.
+----------------------------------------
+BayesianPPP Check:
+  Status: PASS
+  Recommendation: The Bayesian posterior predictive p-value is 0.97. The observed total outcome is consistent with the model's posterior predictive distribution.
+----------------------------------------
+GoodnessOfFit Check:
+  Status: PASS
+  Recommendation: R-squared = 0.9061, MAPE = 0.0189, and wMAPE = 0.0187. These goodness-of-fit metrics are intended for guidance and relative comparison.
+----------------------------------------
+PriorPosteriorShift Check:
+  Status: PASS
+  Recommendation: The model has successfully learned from the data. This is a positive sign that your data was informative.
+
+== Estimates (posterior; ci = credible interval) ==
+
+pct_of_contribution
+metric                   mean   median    ci_lo    ci_hi
+channel                                                 
+paid_search           10.5051  10.2253   6.1001  15.8707
+paid_social            2.3020   1.9500   0.6653   5.1660
+programmatic_display   1.4950   1.2300   0.4032   3.5258
+online_video           2.4960   2.4317   1.6711   3.5505
+tv                     3.6941   3.5779   2.3252   5.4408
+All Channels          20.4921  20.2282  15.2707  26.6650
+
+roi
+metric                  mean  median   ci_lo   ci_hi
+channel                                             
+paid_search           0.0061  0.0059  0.0035  0.0092
+paid_social           0.0022  0.0019  0.0006  0.0050
+programmatic_display  0.0029  0.0024  0.0008  0.0068
+online_video          0.0036  0.0035  0.0024  0.0052
+tv                    0.0031  0.0030  0.0019  0.0045
+All Channels          0.0040  0.0039  0.0030  0.0052
+
+mroi
+metric                  mean  median   ci_lo   ci_hi
+channel                                             
+paid_search           0.0034  0.0034  0.0020  0.0048
+paid_social           0.0007  0.0006  0.0002  0.0014
+programmatic_display  0.0011  0.0009  0.0002  0.0025
+online_video          0.0017  0.0017  0.0008  0.0026
+tv                    0.0017  0.0016  0.0009  0.0025
+All Channels             NaN     NaN     NaN     NaN
+
+cpik
+metric                    mean    median     ci_lo      ci_hi
+channel                                                      
+paid_search           179.1231  168.3413  108.4607   282.1817
+paid_social           655.7445  529.6376  199.9236  1552.3187
+programmatic_display  534.3754  419.8247  146.4655  1280.9071
+online_video          290.8341  283.1569  193.9253   412.0273
+tv                    348.1075  336.7715  221.4636   518.2147
+All Channels          259.6119  255.2887  193.6639   338.1674
+
+Steps that failed: none
