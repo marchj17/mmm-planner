@@ -34,6 +34,7 @@ from pathlib import Path
 import arviz as az
 import meridian
 import pandas as pd
+from immutabledict import immutabledict  # installed with Meridian
 from meridian.analysis import analyzer, summarizer, visualizer
 from meridian.analysis.review import reviewer
 from meridian.data import data_frame_input_data_builder
@@ -299,7 +300,10 @@ def main():
     extra = {}
     if args.target_accept is not None:
         # Only this one setting changes; the sampler keeps its other defaults.
-        extra["dual_averaging_kwargs"] = {"target_accept_prob": args.target_accept}
+        # Meridian's sampler is compiled ahead of time, and settings fixed at
+        # compile time must be hashable, so a plain dict won't work here.
+        extra["dual_averaging_kwargs"] = immutabledict(
+            {"target_accept_prob": args.target_accept})
     start = time.perf_counter()
     mmm.sample_posterior(**run, seed=SEED, progress_callback=progress.TqdmProgressBar(),
                          **extra)
