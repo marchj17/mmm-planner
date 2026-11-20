@@ -8,22 +8,42 @@ cpu cores: 2
 controls used: competitor_promo
 controls left out: signup_bonus
 priors: Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)
+diagnostics rewritten: 2026-11-20 02:30 UTC
 
 == Convergence (R-hat; Meridian flags values above 1.2) ==
           param  n_params  avg_r_hat  max_r_hat  percent_bad_r_hat row_idx_bad_r_hat col_idx_bad_r_hat
-0       alpha_m       5.0   1.000864   1.003615                0.0                []                []
-1       beta_gm      50.0   1.000888   1.029281                0.0                []                []
-2        beta_m       5.0   1.000232   1.001059                0.0                []                []
-3          ec_m       5.0   1.000174   1.000956                0.0                []                []
-4         eta_m       5.0   1.000858   1.001607                0.0                []                []
-5       gamma_c       1.0   1.001345   1.001345                0.0                []                []
-6      gamma_gc      10.0   1.000442   1.001343                0.0                []                []
-7   knot_values     156.0   1.048680   1.054156                0.0                []                []
-8          mu_t     156.0   1.048680   1.054156                0.0                []                []
+0   knot_values     156.0   1.048680   1.054156                0.0                []                []
+1          mu_t     156.0   1.048680   1.054156                0.0                []                []
+2       beta_gm      50.0   1.000888   1.029281                0.0                []                []
+3      gamma_gc      10.0   1.000442   1.001343                0.0                []                []
+4         tau_g      10.0   1.031356   1.039701                0.0                []                []
+5       alpha_m       5.0   1.000864   1.003615                0.0                []                []
+6        beta_m       5.0   1.000232   1.001059                0.0                []                []
+7          ec_m       5.0   1.000174   1.000956                0.0                []                []
+8         eta_m       5.0   1.000858   1.001607                0.0                []                []
 9         roi_m       5.0   1.002064   1.008161                0.0                []                []
-10        sigma       1.0   1.000297   1.000297                0.0                []                []
-11        tau_g      10.0   1.031356   1.039701                0.0                []                []
-12         xi_c       1.0   1.001827   1.001827                0.0                []                []
+10      gamma_c       1.0   1.001345   1.001345                0.0                []                []
+11         xi_c       1.0   1.001827   1.001827                0.0                []                []
+12        sigma       1.0   1.000297   1.000297                0.0                []                []
+
+== Sampler health ==
+Divergences in kept draws: 90 of 10,000 (0.90%)
+
+Effective sample size, lowest value in each parameter group (recommended: above 400)
+             min_bulk_ess  min_tail_ess
+alpha_m            5001.0        4747.0
+beta_gm             194.0        1068.0
+beta_m             6194.0        5491.0
+ec_m               5511.0        4235.0
+eta_m              2290.0        2322.0
+gamma_c            7446.0        6270.0
+gamma_gc           5776.0        7907.0
+knot_values         110.0         662.0
+mu_t                110.0         662.0
+roi_m               591.0        2297.0
+sigma              8042.0        6906.0
+tau_g               143.0        1130.0
+xi_c               2914.0        4096.0
 
 == Meridian's health checks ==
 ========================================
