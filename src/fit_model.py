@@ -16,6 +16,11 @@ Run from the project folder, with the codespace's virtual environment active:
                   Output: models/<category>/
 --diagnostics-only  Reloads the saved full fit and rewrites the diagnostics,
                   without refitting.
+--target-accept X Makes the sampler take smaller, more careful steps (Meridian's
+                  default is 0.85; higher means smaller steps). Used to check
+                  whether divergences are distorting the results. Output goes
+                  to models/<category>/target_accept_X/ so earlier fits are kept.
+                  Combine with --diagnostics-only to reload that fit.
 """
 
 import argparse
@@ -26,6 +31,7 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
+import arviz as az
 import meridian
 import pandas as pd
 from meridian.analysis import analyzer, summarizer, visualizer
@@ -48,6 +54,10 @@ PRIOR_DRAWS = 500
 SEED = 20261118
 MODEL_FILE = "meridian_model.binpb"
 BACKUP_MODEL_FILE = "meridian_model.pkl"
+MERIDIAN_DEFAULT_TARGET_ACCEPT = 0.85  # set by the sampler Meridian uses
+# The model's sampled parameters, as listed in Meridian's R-hat summary.
+CORE_PARAMS = ["alpha_m", "beta_gm", "beta_m", "ec_m", "eta_m", "gamma_c", "gamma_gc",
+               "knot_values", "mu_t", "roi_m", "sigma", "tau_g", "xi_c"]
 
 
 # ---------------------------------------------------------------------------
@@ -136,7 +146,8 @@ def write_diagnostics(mmm, out_dir, info):
     charts_dir.mkdir(parents=True, exist_ok=True)
     lines = [f"{k}: {v}" for k, v in info.items()]
     failures = []
-    an = analyzer.Analyzer(mmm)
+    an = analyzer.Analyzer(model_context=mmm.model_context,
+                           inference_data=mmm.inference_data)
 
     def attempt(label, func):
         print(f"  {label} ...", flush=True)
@@ -154,8 +165,31 @@ def write_diagnostics(mmm, out_dir, info):
         lines.extend(["", "== Convergence (R-hat; Meridian flags values above 1.2) ==",
                       table.to_string()])
 
+    def sampler_health():
+        # Divergences: steps where the sampler's simulation broke down. Meridian
+        # stores one true/false flag per kept draw per chain.
+        idata = mmm.inference_data
+        diverging = idata.sample_stats["diverging"]
+        n_div, n_draws = int(diverging.values.sum()), int(diverging.size)
+        # Effective sample size: how many independent draws the correlated
+        # draws are worth. Vehtari et al. (2021) recommend more than 400.
+        params = [p for p in CORE_PARAMS if p in idata.posterior]
+        bulk = az.ess(idata, var_names=params, method="bulk")
+        tail = az.ess(idata, var_names=params, method="tail")
+        table = pd.DataFrame({
+            "min_bulk_ess": {p: float(bulk[p].min()) for p in params},
+            "min_tail_ess": {p: float(tail[p].min()) for p in params},
+        }).round(0)
+        table.to_csv(out_dir / "ess_summary.csv")
+        lines.extend([
+            "", "== Sampler health ==",
+            f"Divergences in kept draws: {n_div:,} of {n_draws:,} ({n_div / n_draws:.2%})",
+            "", "Effective sample size, lowest value in each parameter group "
+                "(recommended: above 400)", table.to_string()])
+
     def health():
-        summary = reviewer.ModelReviewer(mmm).run()
+        summary = reviewer.ModelReviewer(model_context=mmm.model_context,
+                                         inference_data=mmm.inference_data).run()
         summary.output_model_health_card(filename="health_card.html",
                                          filepath=str(charts_dir))
         lines.extend(["", "== Meridian's health checks ==", repr(summary)])
@@ -175,6 +209,7 @@ def write_diagnostics(mmm, out_dir, info):
             lines.append("Variables available: " + ", ".join(post.data_vars))
 
     attempt("R-hat summary", rhat)
+    attempt("divergences and effective sample size", sampler_health)
     attempt("health checks", health)
     attempt("summary metrics", metrics)
     attempt("R-hat chart", lambda: visualizer.ModelDiagnostics(mmm)
@@ -211,12 +246,17 @@ def main():
                       help="test every step with a very short run")
     mode.add_argument("--diagnostics-only", action="store_true",
                       help="reload the saved full fit and rewrite diagnostics")
+    parser.add_argument("--target-accept", type=float,
+                        help=f"sampler target acceptance (default "
+                             f"{MERIDIAN_DEFAULT_TARGET_ACCEPT}); higher = smaller steps")
     args = parser.parse_args()
 
     cfg = load_category(args.config, args.category)
     out_dir = PROJECT_ROOT / "models" / args.category
     if args.quick:
         out_dir = out_dir / "quick_test"
+    elif args.target_accept is not None:
+        out_dir = out_dir / f"target_accept_{args.target_accept:g}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if args.diagnostics_only:
@@ -253,9 +293,16 @@ def main():
     print(f"Prior sampling ({PRIOR_DRAWS} draws): {time.perf_counter() - start:.0f} seconds\n")
 
     steps_per_chain = run["n_adapt"] + run["n_burnin"] + run["n_keep"]
-    print(f"Posterior sampling: {run['n_chains']} chains x {steps_per_chain} steps")
+    target_accept = args.target_accept or MERIDIAN_DEFAULT_TARGET_ACCEPT
+    print(f"Posterior sampling: {run['n_chains']} chains x {steps_per_chain} steps, "
+          f"target acceptance {target_accept}")
+    extra = {}
+    if args.target_accept is not None:
+        # Only this one setting changes; the sampler keeps its other defaults.
+        extra["dual_averaging_kwargs"] = {"target_accept_prob": args.target_accept}
     start = time.perf_counter()
-    mmm.sample_posterior(**run, seed=SEED, progress_callback=progress.TqdmProgressBar())
+    mmm.sample_posterior(**run, seed=SEED, progress_callback=progress.TqdmProgressBar(),
+                         **extra)
     fit_minutes = (time.perf_counter() - start) / 60
     print(f"\nSampling took {fit_minutes:.1f} minutes.")
 
@@ -267,6 +314,7 @@ def main():
         "sampling": f"{run['n_chains']} chains; adapt {run['n_adapt']}, "
                     f"burn-in {run['n_burnin']}, keep {run['n_keep']}; "
                     f"{PRIOR_DRAWS} prior draws; seed {SEED}",
+        "sampler target acceptance": target_accept,
         "sampling minutes": round(fit_minutes, 1),
         "cpu cores": os.cpu_count(),
         "controls used": ", ".join(controls) or "none",
