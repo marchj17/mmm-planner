@@ -130,6 +130,64 @@ Media drives about 21% of all new accounts over the 3 years. Full values are in
 
 ---
 
+## Model fitting (Phase 2): financial services
+
+The model is fit with `src/fit_model.py` in a GitHub Codespace (2-core CPU, Python 3.12),
+because current Meridian can't be installed on the project's Intel Mac.
+
+| Item | Value | Label | Rationale |
+|---|---|---|---|
+| Model | Google Meridian 2.2.0, market-level (geo) model | Sourced [M2] | The tool named in the project brief. |
+| Outcome type | Non-revenue (account counts), no revenue per account | Assumption | We don't assign a dollar value to an account. So Meridian's "ROI" here means extra accounts per dollar, and its "CPIK" (cost per incremental KPI) means cost per account. |
+| Priors | Meridian's defaults throughout | Sourced [M4] | An analyst with no experiments to calibrate against would start here. The priors are deliberately **not** tuned toward the true answers. |
+| Media prior | Total paid media contribution prior: mean 40%, sd 20% | Sourced [M4] | Meridian's default when the outcome isn't revenue. The true share is 21%, so this tests how far the default pulls. |
+| Saturation (`ec`) prior | TruncatedNormal(0.8, 0.8, 0.1, 10) | Sourced [M4] | Default. The true values for search (0.4) and TV (2.5) sit on either side of it, which tests prior pull. |
+| Baseline over time | One effect per week (156), shared by all markets | Sourced [M6] | Meridian's default for market-level models (`knots = None`). |
+| Controls | Competitor promotion only | Assumption | The sign-up bonus runs in every market at the same time, so the weekly effects absorb it completely and the model can't estimate it separately. Its effect stays in the weekly baseline. |
+| Carryover window | 8 weeks | Sourced [M3] | Meridian's default `max_lag`, the same as the simulation. |
+| Sampling | 10 chains; 1,000 adaptation, 500 burn-in and 1,000 kept draws per chain; 500 prior draws; seed 20261118 | Sourced [M8] | The settings in Meridian's getting-started notebook. |
+| Sampler target acceptance | 0.85 | Sourced [M7] | The sampler's default. Checked against 0.95 (below). |
+
+### Convergence check, and which fit is used
+
+Two full fits were run, identical except for the sampler's step size (target acceptance).
+The standards come from Vehtari et al. [V1]: R-hat below 1.01 and effective sample size
+(ESS) above 400. Meridian's own check uses a looser R-hat limit of 1.2.
+
+| | Fit 1: target 0.85 (default) | Fit 2: target 0.95 (smaller steps) |
+|---|---|---|
+| Divergent draws | 90 of 10,000 (0.9%) | 9 of 10,000 (0.09%) |
+| Worst R-hat: weekly baseline / market baseline | 1.05 / 1.04 | 1.37 / 1.27 |
+| Worst R-hat: channel ROI | 1.008 | 1.09 |
+| Lowest bulk ESS: weekly baseline / market-level media / channel ROI | 110 / 194 / 591 | 29 / 46 / 108 |
+| Meridian's health check | Pass | Fail (convergence) |
+| Media share of accounts (estimate) | 18.5% | 18.5% |
+| Cost per account, search / TV (estimate) | $209 / $335 | $211 / $335 |
+
+**Decision: use Fit 1** (`models/financial_services/`). Fit 2 is kept in
+`models/financial_services/target_accept_0.95/` as the robustness check.
+
+- Smaller steps cut divergences tenfold, and every media estimate moved by about 1% or less.
+  So Fit 1's divergences weren't distorting the media estimates.
+- Smaller steps also made the sampler explore much more slowly, so Fit 2's chains no longer
+  agree on the baseline. Fit 1 is the better-mixed fit.
+- Fit 1's media parameters (carryover, saturation, ROI) meet the strict standard.
+
+**Known weaknesses of Fit 1:**
+
+- The weekly and market baseline parameters, and the market-level media coefficients, miss
+  the strict standard (R-hat up to 1.05, ESS as low as 110). The likely cause, not yet
+  confirmed: the model can shift weight between the weekly and the market baselines without
+  changing its predictions, so the sampler drifts along that trade-off. The fit statistics
+  and media estimates being identical across both fits are consistent with this.
+- 0.9% of kept draws are divergent.
+- The fit statistics flatter the model (R-squared 0.96, average error 1.3%). With one
+  baseline per week, the model can absorb week-to-week noise shared by all markets. A close
+  fit is **not** evidence that the media estimates are right. Phase 3 checks them against
+  the truth.
+
+---
+
 ## Limits to keep in mind
 
 - Marketing mix modeling finds correlations in historical data. It does not run experiments,
@@ -161,3 +219,14 @@ Media drives about 21% of all new accounts over the 3 years. Full values are in
   Media Mix Modeling with Carryover and Shape Effects.* Google Inc.
   https://research.google/pubs/bayesian-methods-for-media-mix-modeling-with-carryover-and-shape-effects/
 - **[F1]** FDIC BankFind Suite institution search API. https://api.fdic.gov/banks/institutions (queried 2026-11-17)
+- **[M6]** Google Meridian 2.2.0 source code, `meridian/model/spec.py` (`knots = None` means one
+  knot per time period for geo models).
+  https://github.com/google/meridian/blob/v2.2.0/meridian/model/spec.py (accessed 2026-11-19)
+- **[M7]** Google Meridian 2.2.0 source code, `meridian/model/posterior_sampler.py` (default
+  `target_accept_prob` of 0.85; divergences counted in kept draws).
+  https://github.com/google/meridian/blob/v2.2.0/meridian/model/posterior_sampler.py (accessed 2026-11-19)
+- **[M8]** Google Meridian, "Getting started" notebook (sampling settings).
+  https://developers.google.com/meridian/notebook/meridian-getting-started (accessed 2026-11-18)
+- **[V1]** Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., & Bürkner, P.-C. (2021).
+  Rank-normalization, folding, and localization: An improved R-hat for assessing convergence
+  of MCMC. *Bayesian Analysis*, 16(2), 667–718. https://arxiv.org/abs/1903.08008
