@@ -1,0 +1,87 @@
+{
+  "category": "healthcare",
+  "brand": "Halderin Health",
+  "outcome": "appointment_requests",
+  "random_seed": 20261121,
+  "n_weeks": 156,
+  "n_geos": 10,
+  "max_lag": 8,
+  "notes": [
+    "Simulated data. Not real company data.",
+    "Incremental outcome = expected outcome with the channel minus without it, over the simulated period (carryover past the last week is not counted).",
+    "Average cost = total spend / incremental outcome. Marginal cost = cost of one more incremental outcome at current spend (from a 1% spend increase).",
+    "true_ec is in Meridian's units: adstocked weekly impressions per person divided by the channel's median weekly impressions per person."
+  ],
+  "totals": {
+    "expected_outcome": 474249.1,
+    "media_driven_outcome": 107500.0,
+    "media_share_of_outcome": 0.2267,
+    "kpi_per_person_sd": 6.63139282155743e-05
+  },
+  "channels": {
+    "tv": {
+      "label": "TV",
+      "true_decay": 0.55,
+      "true_ec": 2.0,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.00012383491520940617,
+      "effect_in_meridian_kpi_scale": 1.867404307686943,
+      "median_weekly_impressions_per_person": 0.3272475725713136,
+      "total_spend": 5399999.98,
+      "annual_spend": 1799999.99,
+      "incremental_outcome": 27000.0,
+      "average_cost_per_incremental_outcome": 200.0,
+      "marginal_cost_per_incremental_outcome": 292.85,
+      "share_of_total_outcome": 0.0569,
+      "share_of_media_outcome": 0.2512
+    },
+    "out_of_home": {
+      "label": "Out-of-home",
+      "true_decay": 0.25,
+      "true_ec": 0.6,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 2.7206847143632397e-05,
+      "effect_in_meridian_kpi_scale": 0.4102734957155302,
+      "median_weekly_impressions_per_person": 0.8688338483505675,
+      "total_spend": 3000000.1,
+      "annual_spend": 1000000.03,
+      "incremental_outcome": 12000.0,
+      "average_cost_per_incremental_outcome": 250.0,
+      "marginal_cost_per_incremental_outcome": 616.83,
+      "share_of_total_outcome": 0.0253,
+      "share_of_media_outcome": 0.1116
+    },
+    "paid_search": {
+      "label": "Paid search",
+      "true_decay": 0.1,
+      "true_ec": 0.5,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 8.424284515230788e-05,
+      "effect_in_meridian_kpi_scale": 1.2703642721699429,
+      "median_weekly_impressions_per_person": 0.10793919904391128,
+      "total_spend": 4200000.11,
+      "annual_spend": 1400000.04,
+      "incremental_outcome": 52500.0,
+      "average_cost_per_incremental_outcome": 80.0,
+      "marginal_cost_per_incremental_outcome": 244.66,
+      "share_of_total_outcome": 0.1107,
+      "share_of_media_outcome": 0.4884
+    },
+    "paid_social": {
+      "label": "Paid social",
+      "true_decay": 0.15,
+      "true_ec": 1.2,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 3.9645959353440856e-05,
+      "effect_in_meridian_kpi_scale": 0.5978526746984312,
+      "median_weekly_impressions_per_person": 0.2877229756069004,
+      "total_spend": 2399999.93,
+      "annual_spend": 799999.98,
+      "incremental_outcome": 16000.0,
+      "average_cost_per_incremental_outcome": 150.0,
+      "marginal_cost_per_incremental_outcome": 278.36,
+      "share_of_total_outcome": 0.0337,
+      "share_of_media_outcome": 0.1488
+    }
+  }
+}

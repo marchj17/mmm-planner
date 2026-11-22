@@ -24,6 +24,7 @@ categories:
     brand_type: "Regional bank"
     outcome: "new_checking_accounts"
     outcome_label: "New checking accounts"
+    outcome_unit: "account"            # one of the outcome, in words (planner and charts)
     planner_model: aks                 # fit the scenario planner uses: models/<category>/aks/
 
     geos:
@@ -39,14 +40,19 @@ categories:
         - {name: "back to school", peak_week: 34, size: 0.06, width: 3}
       noise_cv: 0.08                   # random noise, as a share of expected accounts
 
-    controls:
+    controls:                          # non-media factors; each one is a column in the data
       signup_bonus:                    # the bank's own promotion, same in every market
+        type: national_windows
+        label: "Sign-up bonus"
         windows: [{start_week: 10, length: 6}, {start_week: 37, length: 6}]
-        lift: 0.15                     # +15% to baseline accounts while it runs
+        effect: 0.15                   # +15% to baseline accounts while it runs
       competitor_promo:                # a rival's promotion, market by market
+        type: market_windows
+        label: "Competitor promotion"
         windows_per_year: 2
         length: 4
         effect: -0.08                  # -8% to baseline accounts while it runs
+    spend_driver: signup_bonus         # the factor that pushes spend up (driver_spend_boost)
 
     channels:
       paid_search:
@@ -56,10 +62,10 @@ categories:
         pattern: demand_following      # spend rises with seasonal demand and promos
         geo_spread: 0.30
         weekly_noise: 0.15
-        promo_spend_boost: 1.30
+        driver_spend_boost: 1.30
         true_decay: 0.10
         true_ec: 0.4
-        true_cost_per_account: 150
+        true_cost_per_outcome: 150
       paid_social:
         label: "Paid social"
         annual_spend: 1200000
@@ -67,10 +73,10 @@ categories:
         pattern: always_on
         geo_spread: 0.30
         weekly_noise: 0.25
-        promo_spend_boost: 1.30
+        driver_spend_boost: 1.30
         true_decay: 0.20
         true_ec: 1.0
-        true_cost_per_account: 300
+        true_cost_per_outcome: 300
       programmatic_display:
         label: "Programmatic display"
         annual_spend: 600000
@@ -78,10 +84,10 @@ categories:
         pattern: always_on
         geo_spread: 0.30
         weekly_noise: 0.25
-        promo_spend_boost: 1.0
+        driver_spend_boost: 1.0
         true_decay: 0.15
         true_ec: 1.2
-        true_cost_per_account: 500
+        true_cost_per_outcome: 500
       online_video:
         label: "Online video"
         annual_spend: 800000
@@ -91,10 +97,10 @@ categories:
         flight_off_weeks: 5
         geo_spread: 0.30
         weekly_noise: 0.20
-        promo_spend_boost: 1.0
+        driver_spend_boost: 1.0
         true_decay: 0.30
         true_ec: 1.0
-        true_cost_per_account: 400
+        true_cost_per_outcome: 400
       tv:
         label: "TV"
         annual_spend: 1400000
@@ -104,10 +110,10 @@ categories:
         flight_off_weeks: 4
         geo_spread: 0.35
         weekly_noise: 0.20
-        promo_spend_boost: 1.0
+        driver_spend_boost: 1.0
         true_decay: 0.60
         true_ec: 2.5
-        true_cost_per_account: 350
+        true_cost_per_outcome: 350
 
   # ---------------------------------------------------------------------------
   # Draft entries. Filled in during Phase 5, one at a time. Brand names will be
@@ -115,12 +121,98 @@ categories:
   # ---------------------------------------------------------------------------
 
   healthcare:
-    status: draft
+    status: active
     label: "Healthcare"
+    brand: "Halderin Health"           # fictional; name check in docs/assumptions.md
     brand_type: "Regional health system"
     outcome: "appointment_requests"
-    draft_channels: [tv, out_of_home, paid_search, paid_social]
-    notes: "Brand TV/OOH plus search; seasonal patterns such as flu season and open enrollment."
+    outcome_label: "Appointment requests"
+    outcome_unit: "appointment request"
+    random_seed: 20261121              # its own seed, so its markets differ from the bank's
+
+    geos:
+      total_population: 6000000
+      size_spread: 0.6
+
+    baseline:
+      weekly_rate_per_100k: 40         # appointment requests per 100k people per week, no media
+      geo_spread: 0.15
+      trend_per_year: 0.02
+      seasonal_bumps:                  # negative sizes are dips
+        - {name: "late-summer school and sports physicals", peak_week: 32, size: 0.08, width: 3}
+        - {name: "Thanksgiving week", peak_week: 47, size: -0.12, width: 0.8}
+        - {name: "winter holidays", peak_week: 52, size: -0.18, width: 1.0}
+      noise_cv: 0.08
+
+    controls:
+      respiratory_illness:             # like a public flu-activity index, market by market
+        type: market_wave
+        label: "Respiratory illness index"
+        peak_week: 6                   # early February (CDC: February is the most common peak)
+        width_weeks: 4
+        season_timing_spread_weeks: 3  # each season peaks a little earlier or later
+        market_timing_spread_weeks: 1.5
+        season_severity_spread: 0.35   # some seasons are much worse than others
+        market_intensity_spread: 0.20
+        effect: 0.25                   # +25% appointment requests at a typical peak
+      competitor_clinic:               # a rival opens a clinic or urgent care in some markets
+        type: market_step
+        label: "Competitor clinic opened"
+        n_markets: 3
+        earliest_week: 26
+        latest_week: 130
+        effect: -0.10                  # -10% appointment requests from opening week on
+    spend_driver: respiratory_illness  # search and social spend rise when illness spreads
+
+    channels:
+      tv:
+        label: "TV"
+        annual_spend: 1800000
+        cpm: 25
+        pattern: flighted
+        flight_on_weeks: 6
+        flight_off_weeks: 4
+        geo_spread: 0.35
+        weekly_noise: 0.20
+        driver_spend_boost: 1.0
+        true_decay: 0.55
+        true_ec: 2.0
+        true_cost_per_outcome: 200
+      out_of_home:
+        label: "Out-of-home"
+        annual_spend: 1000000
+        cpm: 5
+        pattern: flighted              # billboard boards are bought in long blocks
+        flight_on_weeks: 12
+        flight_off_weeks: 4
+        geo_spread: 0.40
+        weekly_noise: 0.10
+        driver_spend_boost: 1.0
+        true_decay: 0.25
+        true_ec: 0.6
+        true_cost_per_outcome: 250
+      paid_search:
+        label: "Paid search"
+        annual_spend: 1400000
+        cpm: 40
+        pattern: demand_following
+        geo_spread: 0.30
+        weekly_noise: 0.15
+        driver_spend_boost: 1.40       # +40% spend at a typical illness peak
+        true_decay: 0.10
+        true_ec: 0.5
+        true_cost_per_outcome: 80
+      paid_social:
+        label: "Paid social"
+        annual_spend: 800000
+        cpm: 9
+        pattern: always_on
+        geo_spread: 0.30
+        weekly_noise: 0.25
+        driver_spend_boost: 1.25
+        true_decay: 0.15
+        true_ec: 1.2
+        true_cost_per_outcome: 150
 
   automotive:
     status: draft

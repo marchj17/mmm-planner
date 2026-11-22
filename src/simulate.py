@@ -113,8 +113,8 @@ def window_flags(week_of_year, windows):
     return flags
 
 
-def competitor_flags(n_geos, n_weeks, settings, rng):
-    """A rival runs promotions at different times in different markets."""
+def market_window_flags(n_geos, n_weeks, settings, rng):
+    """Short events at different times in different markets (e.g., a rival's promotion)."""
     flags = np.zeros((n_geos, n_weeks))
     n_years = int(np.ceil(n_weeks / WEEKS_PER_YEAR))
     for g in range(n_geos):
@@ -123,6 +123,63 @@ def competitor_flags(n_geos, n_weeks, settings, rng):
                 start = year * WEEKS_PER_YEAR + rng.integers(0, WEEKS_PER_YEAR - settings["length"])
                 flags[g, start : start + settings["length"]] = 1.0
     return flags
+
+
+def market_step_flags(n_geos, n_weeks, settings, rng):
+    """A lasting change in some markets from a given week on (e.g., a rival opens a clinic)."""
+    flags = np.zeros((n_geos, n_weeks))
+    markets = rng.choice(n_geos, size=settings["n_markets"], replace=False)
+    for g in markets:
+        start = int(rng.integers(settings["earliest_week"], settings["latest_week"] + 1))
+        flags[g, start:] = 1.0
+    return flags
+
+
+def market_wave(week_of_year, n_geos, n_weeks, settings, rng):
+    """A yearly wave (e.g., respiratory illness) whose size and timing vary by year and market.
+
+    Each season's wave is a smooth bump centered near `peak_week` of the year,
+    shifted a few weeks at random each season and a little in each market,
+    with a random severity per season and a random intensity per market.
+    Scaled so a typical peak is about 1.0.
+    """
+    weeks = np.arange(n_weeks)
+    n_seasons = int(np.ceil(n_weeks / WEEKS_PER_YEAR)) + 1  # one more, for a wave at the end
+    first_week = int(week_of_year[0])
+    severity = rng.lognormal(0.0, settings["season_severity_spread"], n_seasons)
+    season_shift = rng.normal(0.0, settings["season_timing_spread_weeks"], n_seasons)
+    market_shift = rng.normal(0.0, settings["market_timing_spread_weeks"], n_geos)
+    market_intensity = rng.lognormal(0.0, settings["market_intensity_spread"], n_geos)
+    wave = np.zeros((n_geos, n_weeks))
+    for s in range(n_seasons):
+        peak = s * WEEKS_PER_YEAR + settings["peak_week"] - first_week + season_shift[s]
+        for g in range(n_geos):
+            distance = weeks - (peak + market_shift[g])
+            wave[g] += severity[s] * np.exp(-0.5 * (distance / settings["width_weeks"]) ** 2)
+    return wave * market_intensity[:, None]
+
+
+CONTROL_TYPES = ("national_windows", "market_windows", "market_step", "market_wave")
+
+
+def make_controls(cfg, week_of_year, n_geos, n_weeks, rng):
+    """Every non-media factor as a (markets x weeks) array, in config order."""
+    controls = {}
+    for name, spec in cfg["controls"].items():
+        kind = spec["type"]
+        if kind == "national_windows":
+            values = np.tile(window_flags(week_of_year, spec["windows"]), (n_geos, 1))
+        elif kind == "market_windows":
+            values = market_window_flags(n_geos, n_weeks, spec, rng)
+        elif kind == "market_step":
+            values = market_step_flags(n_geos, n_weeks, spec, rng)
+        elif kind == "market_wave":
+            values = market_wave(week_of_year, n_geos, n_weeks, spec, rng)
+        else:
+            raise SystemExit(f"Unknown control type '{kind}' for {name}. "
+                             f"Options: {', '.join(CONTROL_TYPES)}")
+        controls[name] = values
+    return controls
 
 
 def ar1_noise(n_geos, n_weeks, sd, rng, persistence=0.6):
@@ -135,12 +192,16 @@ def ar1_noise(n_geos, n_weeks, sd, rng, persistence=0.6):
     return np.exp(e - sd**2 / 2)
 
 
-def make_spend(ch, population, season, promo, n_weeks, rng):
+def make_spend(ch, population, season, driver, n_weeks, rng):
     """Weekly spend by market for one channel, scaled to its annual budget.
 
     Markets get different spend per person, and each market's spend moves on
     its own schedule. Without that market-to-market variation the model could
     not tell media apart from the national ups and downs.
+
+    `driver` is the (markets x weeks) non-media factor that pushes spending up
+    (the category's `spend_driver`), or zeros. A channel's `driver_spend_boost`
+    of 1.3 means 30% more spend when the driver is at 1.
     """
     n_geos = len(population)
     market_intensity = rng.lognormal(0.0, ch["geo_spread"], n_geos)
@@ -167,8 +228,8 @@ def make_spend(ch, population, season, promo, n_weeks, rng):
     else:
         raise SystemExit(f"Unknown spend pattern: {ch['pattern']}")
 
-    boost = 1.0 + (ch["promo_spend_boost"] - 1.0) * promo
-    raw = (population * market_intensity)[:, None] * pattern * boost[None, :]
+    boost = 1.0 + (ch.get("driver_spend_boost", 1.0) - 1.0) * driver
+    raw = (population * market_intensity)[:, None] * pattern * boost
     raw *= ar1_noise(n_geos, n_weeks, ch["weekly_noise"], rng)
 
     total_budget = ch["annual_spend"] * n_weeks / WEEKS_PER_YEAR
@@ -194,21 +255,24 @@ def simulate(cfg):
     # Demand that would exist with no advertising at all.
     base = cfg["baseline"]
     season = seasonality(week_of_year, base["seasonal_bumps"])
-    signup = window_flags(week_of_year, cfg["controls"]["signup_bonus"]["windows"])
-    competitor = competitor_flags(n_geos, n_weeks, cfg["controls"]["competitor_promo"], rng)
+    controls = make_controls(cfg, week_of_year, n_geos, n_weeks, rng)
     market_level = rng.lognormal(0.0, base["geo_spread"], n_geos)
 
     baseline = (
         (population / 100_000 * base["weekly_rate_per_100k"] * market_level)[:, None]
         * ((1 + base["trend_per_year"]) ** years_elapsed * season)[None, :]
-        * (1 + cfg["controls"]["signup_bonus"]["lift"] * signup)[None, :]
-        * (1 + cfg["controls"]["competitor_promo"]["effect"] * competitor)
     )
+    for name, values in controls.items():
+        # Each factor raises or lowers baseline demand by `effect` when it's at 1.
+        baseline = baseline * (1 + cfg["controls"][name]["effect"] * values)
+
+    driver_name = cfg.get("spend_driver")
+    driver = controls[driver_name] if driver_name else np.zeros((n_geos, n_weeks))
 
     # Media: spend, impressions, and the true effect of each channel.
     channels = {}
     for key, ch in cfg["channels"].items():
-        spend = make_spend(ch, population, season, signup, n_weeks, rng)
+        spend = make_spend(ch, population, season, driver, n_weeks, rng)
         cpm_wobble = rng.lognormal(0.0, 0.05, spend.shape)
         impressions = np.round(spend / (ch["cpm"] * cpm_wobble) * 1000)
 
@@ -219,9 +283,9 @@ def simulate(cfg):
             ch["true_decay"], ch["true_ec"], slope, max_lag,
         )
 
-        # Pick the effect size so the channel delivers its true cost per account.
-        target_accounts = spend.sum() / ch["true_cost_per_account"]
-        effect = target_accounts / (population[:, None] * response).sum()
+        # Pick the effect size so the channel delivers its true cost per outcome.
+        target = spend.sum() / ch["true_cost_per_outcome"]
+        effect = target / (population[:, None] * response).sum()
 
         channels[key] = {
             "cfg": ch, "spend": spend, "impressions": impressions,
@@ -235,7 +299,7 @@ def simulate(cfg):
 
     return {
         "dates": dates, "geo_names": geo_names, "population": population,
-        "signup": signup, "competitor": competitor, "baseline": baseline,
+        "controls": controls, "baseline": baseline,
         "expected": expected, "observed": observed, "channels": channels,
     }
 
@@ -266,8 +330,11 @@ def build_table(sim, cfg):
     for key, c in sim["channels"].items():
         table[f"{key}_impressions"] = c["impressions"].ravel().astype(int)
         table[f"{key}_spend"] = c["spend"].ravel()
-    table["signup_bonus"] = np.tile(sim["signup"], n_geos).astype(int)
-    table["competitor_promo"] = sim["competitor"].ravel().astype(int)
+    for name, values in sim["controls"].items():
+        if cfg["controls"][name]["type"] == "market_wave":
+            table[name] = np.round(values.ravel(), 4)   # a continuous index
+        else:
+            table[name] = values.ravel().astype(int)    # on (1) or off (0)
     return table
 
 
@@ -365,41 +432,57 @@ def style_axis(ax):
     ax.set_axisbelow(True)
 
 
-def shade_promos(ax, dates, signup):
-    """Light gray bands where the sign-up bonus ran."""
-    starts = np.flatnonzero(np.diff(np.r_[0, signup]) == 1)
-    ends = np.flatnonzero(np.diff(np.r_[signup, 0]) == -1)
-    for s, e in zip(starts, ends):
-        # Each date marks the start of a week, so extend the band to cover the last week too.
-        ax.axvspan(dates[s], dates[e] + pd.Timedelta(days=7), color=GRID, alpha=0.6, linewidth=0)
+def national_windows(sim, cfg):
+    """(label, weekly on/off flags) for each factor that runs in every market at once."""
+    return [(cfg["controls"][name].get("label", name), values[0])
+            for name, values in sim["controls"].items()
+            if cfg["controls"][name]["type"] == "national_windows"]
+
+
+def shade_windows(ax, dates, windows):
+    """Light gray bands in the weeks a national factor (e.g., a promotion) ran."""
+    for _, flags in windows:
+        starts = np.flatnonzero(np.diff(np.r_[0, flags]) == 1)
+        ends = np.flatnonzero(np.diff(np.r_[flags, 0]) == -1)
+        for s, e in zip(starts, ends):
+            # Each date marks the start of a week, so extend the band to cover the last week.
+            ax.axvspan(dates[s], dates[e] + pd.Timedelta(days=7), color=GRID, alpha=0.6,
+                       linewidth=0)
+
+
+def bands_note(windows):
+    labels = [label.lower() for label, _ in windows]
+    return f" (gray bands = {' and '.join(labels)} weeks)" if labels else ""
 
 
 def chart_spend(sim, cfg, out_dir):
     keys = list(sim["channels"])
+    windows = national_windows(sim, cfg)
     fig, axes = plt.subplots(len(keys), 1, figsize=(10, 2.0 * len(keys)), sharex=True)
     fig.patch.set_facecolor(SURFACE)
     for ax, key in zip(axes, keys):
         c = sim["channels"][key]
         weekly = c["spend"].sum(axis=0) / 1000
         style_axis(ax)
-        shade_promos(ax, sim["dates"], sim["signup"])
+        shade_windows(ax, sim["dates"], windows)
         ax.plot(sim["dates"], weekly, color=SERIES_1, linewidth=1.5)
         ax.set_title(f"{c['cfg']['label']}: ${c['cfg']['annual_spend'] / 1e6:.1f}M a year",
                      loc="left", fontsize=10, color=INK)
         ax.set_ylabel("$K / week", fontsize=8, color=INK_2)
         ax.set_ylim(bottom=0)
-    fig.suptitle(f"{cfg['brand']}: weekly spend by channel, all markets "
-                 "(gray bands = sign-up bonus weeks)", x=0.01, ha="left", fontsize=11, color=INK)
+    fig.suptitle(f"{cfg['brand']}: weekly spend by channel, all markets" + bands_note(windows),
+                 x=0.01, ha="left", fontsize=11, color=INK)
     fig.tight_layout()
     fig.savefig(out_dir / "spend_by_channel.png", dpi=150, facecolor=SURFACE)
     plt.close(fig)
 
 
 def chart_outcome(sim, cfg, out_dir):
+    windows = national_windows(sim, cfg)
     fig, ax = plt.subplots(figsize=(10, 4))
     fig.patch.set_facecolor(SURFACE)
     style_axis(ax)
-    shade_promos(ax, sim["dates"], sim["signup"])
+    shade_windows(ax, sim["dates"], windows)
     observed = sim["observed"].sum(axis=0)
     baseline = sim["baseline"].sum(axis=0)
     ax.plot(sim["dates"], observed, color=SERIES_1, linewidth=1.5, label="Observed (with media)")
@@ -411,8 +494,8 @@ def chart_outcome(sim, cfg, out_dir):
     ax.set_ylim(bottom=0)
     ax.set_ylabel(f"{cfg['outcome_label']} / week", fontsize=8, color=INK_2)
     ax.legend(loc="lower left", fontsize=8, frameon=False, labelcolor=INK_2)
-    ax.set_title(f"{cfg['brand']}: {cfg['outcome_label'].lower()}, all markets "
-                 "(gray bands = sign-up bonus weeks)", loc="left", fontsize=11, color=INK)
+    ax.set_title(f"{cfg['brand']}: {cfg['outcome_label'].lower()}, all markets"
+                 + bands_note(windows), loc="left", fontsize=11, color=INK)
     fig.tight_layout()
     fig.savefig(out_dir / "outcome_over_time.png", dpi=150, facecolor=SURFACE)
     plt.close(fig)
@@ -433,16 +516,40 @@ def chart_response_curves(curves, truth, cfg, out_dir):
         ax.set_title(t["label"], loc="left", fontsize=10, color=INK)
         ax.set_xlabel("Annual spend ($M)", fontsize=8, color=INK_2)
         ax.text(0.02, 0.97,
-                f"Avg cost/account: ${t['average_cost_per_incremental_outcome']:,.0f}\n"
+                f"Avg cost/{cfg['outcome_unit']}: "
+                f"${t['average_cost_per_incremental_outcome']:,.0f}\n"
                 f"Marginal: ${t['marginal_cost_per_incremental_outcome']:,.0f}",
                 transform=ax.transAxes, fontsize=7.5, color=INK_2, va="top")
         ax.set_xlim(left=0)
         ax.set_ylim(bottom=0)
-    axes[0].set_ylabel("Incremental accounts / year", fontsize=8, color=INK_2)
+    axes[0].set_ylabel(f"Incremental {cfg['outcome_unit']}s / year", fontsize=8, color=INK_2)
     fig.suptitle(f"{cfg['brand']}: TRUE response curves (dot = current spend)",
                  x=0.01, ha="left", fontsize=11, color=INK)
     fig.tight_layout()
     fig.savefig(out_dir / "true_response_curves.png", dpi=150, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def chart_controls(sim, cfg, out_dir):
+    """Each non-media factor over time: one thin line per market, average in blue."""
+    names = list(sim["controls"])
+    fig, axes = plt.subplots(len(names), 1, figsize=(10, 2.2 * len(names)), sharex=True,
+                             squeeze=False)
+    fig.patch.set_facecolor(SURFACE)
+    for ax, name in zip(axes[:, 0], names):
+        spec, values = cfg["controls"][name], sim["controls"][name]
+        style_axis(ax)
+        for row in values:
+            ax.plot(sim["dates"], row, color=AXIS, linewidth=0.8)
+        ax.plot(sim["dates"], values.mean(axis=0), color=SERIES_1, linewidth=1.5)
+        effect = spec["effect"]
+        ax.set_title(f"{spec.get('label', name)} ({spec['type'].replace('_', ' ')}; "
+                     f"{effect:+.0%} to baseline at 1.0)", loc="left", fontsize=10, color=INK)
+        ax.set_ylim(bottom=0)
+    fig.suptitle(f"{cfg['brand']}: non-media factors (gray = each market, blue = average)",
+                 x=0.01, ha="left", fontsize=11, color=INK)
+    fig.tight_layout()
+    fig.savefig(out_dir / "non_media_factors.png", dpi=150, facecolor=SURFACE)
     plt.close(fig)
 
 
@@ -502,6 +609,7 @@ def main():
     chart_outcome(sim, cfg, fig_dir)
     chart_response_curves(curves, truth, cfg, fig_dir)
     chart_market_variation(sim, cfg, fig_dir)
+    chart_controls(sim, cfg, fig_dir)
 
     # A short summary so you can check the run at a glance.
     totals = truth["totals"]

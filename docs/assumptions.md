@@ -27,7 +27,9 @@ All data in this project is simulated. No real company spend or sales data is us
 | Market-to-market spend differences | Each market gets its own spend level and its own week-to-week timing | Assumption | Needed so the model can separate media effects from national trends. Real brands do vary spend by market, but the amounts here are invented. |
 | Week-to-week spend wobble | Random drift that carries over, with persistence 0.6 | Assumption | Real budgets drift rather than jumping at random each week. 0.6 means about 60% of one week's deviation carries into the next. Sizes per channel are in the channel section. |
 | Start date | Monday, January 2, 2023 | Assumption | The dates are fictional. They only set where seasonal peaks and promotions fall. |
-| Random seed | 20261117 | n/a | Makes the dataset reproducible: rerunning the script gives identical data. |
+| Random seed | 20261117 by default; a category can set its own (healthcare: 20261121) | n/a | Makes each dataset reproducible: rerunning the script gives identical data. Separate seeds give each category its own markets. |
+| Non-media factors | Each is one of four shapes: the same weeks in every market, short random windows by market, a lasting change from an opening week, or a yearly wave that varies by season and market. Each raises or lowers baseline demand by its `effect` when at 1.0. | Assumption | Covers promotions, competitor events and illness-type demand swings. The shapes and sizes are invented. |
+| Spending that follows a factor | A channel's `driver_spend_boost` raises its spend when the category's `spend_driver` factor is high | Assumption | Advertisers often spend more when demand is up. Spend and demand then move together, which is a realistic trap for the model. |
 
 ## Financial services: Quillmont Bank (regional bank)
 
@@ -127,6 +129,76 @@ by the extra accounts.
 
 Media drives about 21% of all new accounts over the 3 years. Full values are in
 `data/financial_services/ground_truth.json`.
+
+---
+
+## Healthcare: Halderin Health (regional health system)
+
+**Brand name check (2026-11-20):** web searches for "Halderin" with health, hospital,
+clinic and medical found no organization by that name; the near matches were drug names.
+Rejected candidates: "Tenbrook" (sounds like the real Ten Broeck Hospital), "Larkmoor"
+(close to the real Larkin Health System and Larkridge Clinic), "Velmoor" (close to the
+Velmora clinic group) and "Merrivane" (close to Merivale). Halderin Health is invented and is
+not meant to resemble any real health system.
+
+**Outcome:** appointment requests per week, by market.
+
+### Markets and baseline demand
+
+| Parameter | Value | Label | Rationale |
+|---|---|---|---|
+| Total population, market spread | 6,000,000 across 10 markets; lognormal sd 0.6 | Assumption | Same footprint as the bank, so categories are comparable. |
+| Baseline requests | 40 per 100,000 people per week | Assumption | Sets the scale (about 2,300 a week with no media). Not based on health-system data. |
+| Market baseline differences | lognormal, sd 0.15 | Assumption | As for the bank. |
+| Underlying growth | +2% a year | Assumption | A mild trend. |
+| Late-summer bump | +8% at week 32, width 3 weeks | Assumption | School and sports physicals. Plausible timing, not sourced. |
+| Thanksgiving dip | -12% at week 47, about one week | Assumption | Fewer people book care over the holiday. Not sourced. |
+| Winter holiday dip | -18% at week 52, about one week | Assumption | As above. |
+| Random noise | sd = 8% of expected requests | Assumption | As for the bank. |
+
+### Non-media factors
+
+| Parameter | Value | Label | Rationale |
+|---|---|---|---|
+| Respiratory illness index: timing | A yearly wave peaking around week 6 (early February), shifted at random by about 3 weeks each season and 1.5 weeks by market, width 4 weeks | Sourced [C1] for timing; spreads are assumptions | CDC: flu activity most often peaks between December and February, and February is the most common peak month. |
+| Respiratory illness index: severity | Varies by season (lognormal sd 0.35) and market (sd 0.20); a typical peak is about 1.0 | Sourced [C1] that impact varies by season; sizes are assumptions | CDC says flu's impact "varies from season to season." |
+| Respiratory illness index: effect | +25% appointment requests at a typical peak | Assumption | Invented size. |
+| Respiratory illness index as a model input | Given to the model as a weekly, market-level control | Sourced [C2] that such data exists | Real analysts could use CDC's weekly ILINet data (the share of outpatient visits for influenza-like illness), published nationally, by HHS region and by state. The simulated index is cleaner than real data. |
+| Competitor clinic opening | Opens in 3 of 10 markets, at a random week between weeks 26 and 130 | Assumption | A lasting local change, unlike the bank's competitor's short promotions. |
+| Competitor clinic effect | -10% appointment requests from the opening week on | Assumption | Invented size. |
+| Spending follows illness | Search +40% and social +25% at a typical illness peak | Assumption | Health systems push urgent-care and flu-shot messages when illness is spreading. This makes illness a confounder the model has to separate from media. |
+
+### Channels
+
+The brief's draft for healthcare is brand TV and out-of-home plus search. **The mix and
+budgets are assumptions, not a sourced health-system media plan.**
+
+| Channel | Annual spend | Cost per 1,000 impressions | Spend pattern | Label |
+|---|---|---|---|---|
+| TV | $1.8M | $25 | Flights: about 6 weeks on, 4 off | Assumption |
+| Out-of-home | $1.0M | $5 | Long flights: about 12 weeks on, 4 off (billboards are bought in blocks) | Assumption |
+| Paid search | $1.4M | $40 | Follows seasonal demand and illness | Assumption |
+| Paid social | $0.8M | $9 | Always on, rises with illness | Assumption |
+
+Spend variation by market and week uses the same approach as the bank (market spread 0.30–0.40,
+weekly noise 0.10–0.25; see `config/categories.yaml`). All of it is assumption.
+
+### True channel effects
+
+| Channel | Weekly carryover (decay) | Decay label | Saturation point (`true_ec`) | True average cost per request |
+|---|---|---|---|---|
+| TV | 0.55 | Within sourced range [R1] | 2.0 | $200 |
+| Out-of-home | 0.25 | Within sourced range [R1] | 0.6 | $250 |
+| Paid search | 0.10 | Within sourced range [R1] | 0.5 | $80 |
+| Paid social | 0.15 | Within sourced range [R1] | 1.2 | $150 |
+
+Saturation points and costs are **assumptions**, chosen so out-of-home saturates early and TV
+late. They are not findings about health systems.
+
+**Resulting numbers (from the simulation, not inputs):** average / marginal cost per request:
+TV $200 / $293, out-of-home $250 / $617, paid search $80 / $245, paid social $150 / $278.
+Media drives about 23% of appointment requests. Full values are in
+`data/healthcare/ground_truth.json`.
 
 ---
 
@@ -278,6 +350,12 @@ draws. It never fits a model.
   Media Mix Modeling with Carryover and Shape Effects.* Google Inc.
   https://research.google/pubs/bayesian-methods-for-media-mix-modeling-with-carryover-and-shape-effects/
 - **[F1]** FDIC BankFind Suite institution search API. https://api.fdic.gov/banks/institutions (queried 2026-11-17)
+- **[C1]** U.S. Centers for Disease Control and Prevention, "Flu Season" (flu activity most
+  often peaks December–February, with February the most common peak month; impact varies
+  by season). https://www.cdc.gov/flu/about/season.html (page dated 2025-09-26; accessed 2026-11-20)
+- **[C2]** U.S. Centers for Disease Control and Prevention, "U.S. Influenza Surveillance:
+  Purpose and Methods" (ILINet: weekly outpatient influenza-like illness data, national, by HHS
+  region and by state). https://www.cdc.gov/fluview/overview/index.html (accessed 2026-11-20)
 - **[M6]** Google Meridian 2.2.0 source code, `meridian/model/spec.py` (`knots = None` means one
   knot per time period for geo models).
   https://github.com/google/meridian/blob/v2.2.0/meridian/model/spec.py (accessed 2026-11-19)
