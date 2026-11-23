@@ -146,7 +146,8 @@ def main():
     meridian_total = (metrics[(metrics.distribution == "posterior") & (metrics.metric == "mean")]
                       .set_index("channel")["incremental_outcome"])
     at_one = summary[summary.spend_multiplier == 1.0].set_index("channel")
-    print("\nCheck at actual spend (extra accounts over all 3 years):")
+    print(f"\nCheck at actual spend (extra {cfg['outcome_unit']}s over all "
+          f"{years:g} years):")
     print(f"{'channel':<22}{'curves':>10}{'Meridian summary':>18}")
     for ch in channels:
         print(f"{ch:<22}{at_one.loc[ch, 'annual_incremental_mean'] * years:>10,.0f}"

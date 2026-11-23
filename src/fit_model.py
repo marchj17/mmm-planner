@@ -29,9 +29,12 @@ Run from the project folder, with the codespace's virtual environment active:
                   weekly effects. Output goes to models/<category>/aks/.
 --calibrate       Uses the category's lift test results (data/<category>/
                   lift_tests.json, from src/lift_test.py) as the ROI prior for
-                  the tested channels. Every other channel keeps exactly the
-                  prior Meridian uses by default. Output folder gets
-                  "_calibrated" (e.g., models/<category>/aks_calibrated/).
+                  the tested channels, adjusted the way Meridian's calibration
+                  tool does. Every other channel keeps exactly the prior
+                  Meridian uses by default. Output folder gets "_calibrated"
+                  (e.g., models/<category>/aks_calibrated/).
+--raw-lift-test   With --calibrate: skip Meridian's adjustments and use the
+                  test's raw standard error. Output folder gets "_raw".
 """
 
 import argparse
@@ -107,14 +110,66 @@ def describe_knots(mmm, df):
     return f"{len(locations)}, at weeks starting " + ", ".join(weeks[i] for i in locations)
 
 
-def calibrated_roi_prior(cfg, df, lift_tests):
+# Settings Meridian's CalibrationBuilder uses for its adjustments (docs [M13]).
+CALIBRATION_HALF_LIFE_WEEKS = 52
+CALIBRATION_ALPHA, CALIBRATION_MAX_LAG = 0.5, 8
+
+
+def meridian_adjusted(test, df):
+    """Adjust an experiment's result the way Meridian's CalibrationBuilder does.
+
+    Meridian widens the standard error when the experiment differs from the
+    modeled channel in spend rate, recency or duration, and scales the mean for
+    duration (from "Set custom ROI priors using past experiments"):
+      sd_adj   = sd * sqrt(1 + tau_spend + tau_recency + tau_duration)
+      mean_adj = mean / p
+    """
+    ch = test["channel"]
+    start, end = pd.Timestamp(test["test_start"]), pd.Timestamp(test["test_end"])
+    test_days = (end - start).days + 1
+    weeks = pd.to_datetime(pd.Series(df["time"].unique()))
+    model_days = len(weeks) * 7
+
+    # Spend rate: the experiment's average daily spend vs. the channel's over
+    # the whole modeled period.
+    exp_daily = test["spend_withheld"] / test_days
+    channel_daily = df[f"{ch}_spend"].sum() / model_days
+    r = min(exp_daily, channel_daily) / max(exp_daily, channel_daily)
+    tau_spend = (1 - r) / r
+
+    # Recency: weeks from the experiment's end to the last modeled date.
+    last_modeled = weeks.max() + pd.Timedelta(days=6)
+    w = max((last_modeled - end).days / 7, 0.0)
+    lam = 0.5 ** (w / CALIBRATION_HALF_LIFE_WEEKS)
+    tau_recency = (1 - lam) / lam
+
+    # Duration: share of carryover weights that fall inside the experiment.
+    d, lag = round(test_days / 7), CALIBRATION_MAX_LAG
+    weights = CALIBRATION_ALPHA ** np.arange(lag + 1)
+    if d <= lag + 1:
+        p = weights[:d].sum() / weights.sum()
+    else:
+        p = (weights.sum() + (CALIBRATION_ALPHA ** np.arange(lag + 1, d)).sum()) / weights.sum()
+    p = max(p, 1e-6)
+    tau_duration = max((1 - p) / p, 0.0)
+
+    mean = test["measured_roi"] / p
+    sd = test["standard_error"] * np.sqrt(1 + tau_spend + tau_recency + tau_duration)
+    note = (f"Meridian adjustments: spend ratio {r:.2f} (tau {tau_spend:.2f}), "
+            f"{w:.1f} weeks before data end (tau {tau_recency:.3f}), duration p {p:.3f}; "
+            f"raw {test['measured_roi']:.4f} ± {test['standard_error']:.4f}")
+    return mean, sd, note
+
+
+def calibrated_roi_prior(cfg, df, lift_tests, adjust=True):
     """ROI priors: lift test results for tested channels, Meridian's default for the rest.
 
     When the outcome isn't revenue, Meridian's default gives every channel the
     same ROI prior, sized so media drives P_MEAN (40%) of the outcome with
     sd P_SD (20%). This rebuilds that exact prior with Meridian's own formula
     (`_get_total_media_contribution_prior` in prior_distribution.py, v2.2.0),
-    then swaps in a lift test's measured ROI and standard error where one exists.
+    then swaps in a lift test's result where one exists, adjusted the way
+    Meridian's CalibrationBuilder does unless `adjust` is False.
     Returns the prior and a readable description of it.
     """
     channels = list(cfg["channels"])
@@ -126,8 +181,14 @@ def calibrated_roi_prior(cfg, df, lift_tests):
     sources = ["default"] * len(channels)
     for test in lift_tests:
         i = channels.index(test["channel"])
-        means[i], sds[i] = test["measured_roi"], test["standard_error"]
-        sources[i] = f"lift test {test['test_start']} to {test['test_end']}"
+        source = f"lift test {test['test_start']} to {test['test_end']}"
+        if adjust:
+            means[i], sds[i], note = meridian_adjusted(test, df)
+            source += f"; {note}"
+        else:
+            means[i], sds[i] = test["measured_roi"], test["standard_error"]
+            source += "; raw result, no adjustments"
+        sources[i] = source
     prior = prior_distribution.PriorDistribution(
         roi_m=prior_distribution.lognormal_dist_from_mean_std(means, sds))
     unit = cfg["outcome_unit"]
@@ -310,7 +371,12 @@ def main():
                         help="use Meridian's Automatic Knot Selection for the baseline")
     parser.add_argument("--calibrate", action="store_true",
                         help="use lift test results as ROI priors for tested channels")
+    parser.add_argument("--raw-lift-test", action="store_true",
+                        help="with --calibrate: use the test's raw standard error, without "
+                             "Meridian's adjustments (output folder gets '_raw')")
     args = parser.parse_args()
+    if args.raw_lift_test and not args.calibrate:
+        raise SystemExit("--raw-lift-test only makes sense with --calibrate.")
 
     cfg = load_category(args.config, args.category)
     out_dir = PROJECT_ROOT / "models" / args.category
@@ -319,6 +385,7 @@ def main():
     else:
         parts = ((["aks"] if args.aks else [])
                  + (["calibrated"] if args.calibrate else [])
+                 + (["raw"] if args.raw_lift_test else [])
                  + ([f"target_accept_{args.target_accept:g}"]
                     if args.target_accept is not None else []))
         if parts:
@@ -366,7 +433,8 @@ def main():
             raise SystemExit(f"No {tests_path.relative_to(PROJECT_ROOT)}. "
                              f"Run src/lift_test.py --category {args.category} first.")
         tests = json.loads(tests_path.read_text())["tests"]
-        spec_kwargs["prior"], prior_lines = calibrated_roi_prior(cfg, df, tests)
+        spec_kwargs["prior"], prior_lines = calibrated_roi_prior(
+            cfg, df, tests, adjust=not args.raw_lift_test)
         priors_note = "Calibrated ROI priors: " + "; ".join(prior_lines)
         print("ROI priors (calibrated):\n  " + "\n  ".join(prior_lines))
     mmm = model.Meridian(input_data=input_data, model_spec=spec.ModelSpec(**spec_kwargs))

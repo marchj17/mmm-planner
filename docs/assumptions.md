@@ -341,7 +341,8 @@ model as its prior. `src/lift_test.py` simulates that experiment, and `src/fit_m
 | Estimator | Difference-in-differences: the test markets' drop below what the 7 control markets' trend predicts | Assumption | A standard, simple way to read a geo test. |
 | Standard error | Spread of the estimate across 2,000 reruns with fresh noise | Assumption | A real test estimates this from its own data. Reruns capture outcome noise but not the method's small built-in bias (below). |
 | Modeling data | Unchanged: the pause doesn't appear in the data the model is fit on | Assumption | A simplification. In reality the paused weeks would also be in the data and would help the model directly. |
-| Prior for paid search | LogNormal with the test's measured ROI as its mean and its standard error as its sd | Assumption | Meridian's calibration tool widens the sd for differences in spend level, recency and duration [M13]. Recency and duration differences are small here. The spend-level widening (the test covers 3 of 10 markets) is **not** applied, which makes this prior somewhat more confident than Meridian's tool would. |
+| Prior for paid search (main) | LogNormal with mean 0.0126 and sd 0.0075 appointment requests per $: the test's result adjusted the way Meridian's CalibrationBuilder does | Sourced [M13] | Meridian widens the sd for differences between the test and the modeled channel. Spend rate: the test withheld $1,075/day vs. the channel's $3,846/day average (ratio 0.28, tau 2.58). Recency: the test ended 8 weeks before the data does (tau 0.11). Duration: 8 weeks against an 8-week carryover window (p 0.998, negligible). Mean adjustment: divided by p (negligible). Uses CalibrationBuilder's default carryover settings (alpha 0.5, 8 weeks), not the channel's true value. |
+| Prior for paid search (first try, kept for comparison) | The raw result: mean 0.0126, sd 0.0039 | Assumption | `--raw-lift-test`, saved in `models/healthcare/aks_calibrated_raw/`. More confident than Meridian's guidance allows. |
 | Priors for the other channels | Exactly Meridian's default for a non-revenue outcome: ROI mean 0.0127, sd 0.0122 appointment requests per $ | Sourced [M15] | Rebuilt with Meridian's own formula, so only paid search differs from the uncalibrated fit. |
 
 **Result of the simulated test:** measured ROI 0.0126 ± 0.0039 appointment requests per
@@ -351,7 +352,19 @@ flights differ between test and control markets. True ROI over all 3 years: 0.01
 uncalibrated model's estimate was $249.
 
 Meridian's default prior for search was already centered near the truth (about $79 per
-request) but very wide (sd ±96% of the mean). The test mainly **narrows** it (±31%).
+request) but very wide (sd ±96% of the mean). The test mainly **narrows** it: ±31% raw,
+±60% after Meridian's adjustments.
+
+**First calibrated fit (raw test result, `models/healthcare/aks_calibrated_raw/`):** the
+estimates improved a lot. All 16 true values (4 measures x 4 channels) and media's share of
+requests fell inside the 90% intervals. Paid search's average cost went from $249 to $111
+(true $80), and its marginal cost from $599 to $360 (true $245). The other channels barely
+changed, as intended. **But the sampler did not converge:** Meridian's convergence check
+failed (R-hat up to 1.29 on the market baseline, 1.25 on the weekly baseline), 4.6% of draws
+were divergent, and effective sample size fell as low as 19. The likely cause, not confirmed:
+the tight search prior and the data pull in opposite directions, and the chains settle in
+different compromises. Its estimates can't be trusted until a fit converges. So the next try
+follows Meridian's guidance and widens the prior (the main row above).
 
 ---
 
