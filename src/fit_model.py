@@ -35,6 +35,10 @@ Run from the project folder, with the codespace's virtual environment active:
                   (e.g., models/<category>/aks_calibrated/).
 --raw-lift-test   With --calibrate: skip Meridian's adjustments and use the
                   test's raw standard error. Output folder gets "_raw".
+--long            Samples twice as long (2,000 tuning steps, 1,000 burn-in and
+                  2,000 kept draws per chain), to check whether a fit that
+                  didn't converge just needed more steps. Output folder gets
+                  "_long".
 """
 
 import argparse
@@ -68,6 +72,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FULL_RUN = dict(n_chains=10, n_adapt=1000, n_burnin=500, n_keep=1000)
 # A short run for testing the pipeline and timing it.
 QUICK_RUN = dict(n_chains=2, n_adapt=100, n_burnin=50, n_keep=100)
+# Twice the tuning and twice the kept draws, for a model whose chains mix slowly.
+LONG_RUN = dict(n_chains=10, n_adapt=2000, n_burnin=1000, n_keep=2000)
 PRIOR_DRAWS = 500
 SEED = 20261118
 MODEL_FILE = "meridian_model.binpb"
@@ -374,9 +380,13 @@ def main():
     parser.add_argument("--raw-lift-test", action="store_true",
                         help="with --calibrate: use the test's raw standard error, without "
                              "Meridian's adjustments (output folder gets '_raw')")
+    parser.add_argument("--long", action="store_true",
+                        help="sample twice as long (for slow-mixing models)")
     args = parser.parse_args()
     if args.raw_lift_test and not args.calibrate:
         raise SystemExit("--raw-lift-test only makes sense with --calibrate.")
+    if args.long and args.quick:
+        raise SystemExit("--long and --quick can't be used together.")
 
     cfg = load_category(args.config, args.category)
     out_dir = PROJECT_ROOT / "models" / args.category
@@ -386,6 +396,7 @@ def main():
         parts = ((["aks"] if args.aks else [])
                  + (["calibrated"] if args.calibrate else [])
                  + (["raw"] if args.raw_lift_test else [])
+                 + (["long"] if args.long else [])
                  + ([f"target_accept_{args.target_accept:g}"]
                     if args.target_accept is not None else []))
         if parts:
@@ -399,7 +410,7 @@ def main():
         write_diagnostics(load_model(out_dir), out_dir, info)
         return
 
-    run = QUICK_RUN if args.quick else FULL_RUN
+    run = QUICK_RUN if args.quick else LONG_RUN if args.long else FULL_RUN
     data_path = PROJECT_ROOT / "data" / args.category / "simulated_data.csv"
     df = pd.read_csv(data_path)
     if args.aks:

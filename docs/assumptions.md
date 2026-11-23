@@ -387,6 +387,15 @@ follows Meridian's guidance and widens the prior (the main row above).
 - None of the three gets the cheapest-next-dollar ranking right (true: search first). All
   three correctly put out-of-home last.
 
+**Stopping rule, decided on 2026-11-23 before running the next fit:** one more fit of the
+Meridian-adjusted calibrated model, unchanged except sampled twice as long (`--long`: 2,000
+tuning steps, 1,000 burn-in, 2,000 kept draws per chain). If it passes Meridian's
+convergence check, healthcare goes into the scenario planner using that fit, labeled as
+experiment-calibrated. If it fails, healthcare stays out of the planner and is written up as a
+case-study chapter, with no further attempts. The purpose is to test whether the chains were
+just slow (more steps fix it) or the experiment and the data genuinely conflict (they won't),
+without tuning the model until it passes.
+
 ---
 
 ## Scenario planner (Phase 4)
