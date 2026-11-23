@@ -73,6 +73,8 @@ st.caption("If we move money between channels, what happens? Projections come fr
 key = st.selectbox("Category", options=list(categories), format_func=categories.get)
 cat = load(key)
 st.markdown(f"**{cat.brand}** · outcome: **{cat.outcome_label.lower()}** per year")
+U = cat.outcome_unit          # e.g. "account"
+US = f"{U}s"                  # e.g. "accounts"
 
 # ---------------------------------------------------------------------------
 # Sidebar: the plan
@@ -115,9 +117,9 @@ RANGE_HELP = ("The model's 90% range: if its assumptions hold, there's a 9-in-10
 c1, c2 = st.columns(2)
 c3, c4 = st.columns(2)
 with c1:
-    st.metric("Extra accounts per year from media", f"{new['median']:,.0f}",
-              help=RANGE_HELP + " Counts only accounts the media drove, not the "
-                   "accounts the bank would open anyway.")
+    st.metric(f"Extra {US} per year from media", f"{new['median']:,.0f}",
+              help=RANGE_HELP + f" Counts only {US} the media drove, not the ones "
+                   "that would happen anyway.")
     st.caption(range_text(new) + (f"  \nTrue: {r.true_total_new:,.0f}" if show_truth else ""))
 with c2:
     if changed:
@@ -131,7 +133,7 @@ with c3:
     if changed:
         st.metric("Chance this plan beats today's", f"{r.chance_better():.0%}",
                   help="Share of the model's 500 versions of the curves in which this "
-                       "plan produces more accounts than today's.")
+                       f"plan produces more {US} than today's.")
         if show_truth:
             st.caption("Truth: this plan is "
                        + ("better." if r.true_change > 0 else "worse."))
@@ -140,15 +142,15 @@ with c3:
 with c4:
     with np.errstate(divide="ignore"):
         cost = sc.summarize(np.where(r.total_new > 0, r.total_budget / r.total_new, np.inf))
-    st.metric("Average cost per extra account",
+    st.metric(f"Average cost per extra {U}",
               f"${cost['median']:,.0f}" if np.isfinite(cost["median"]) else "–",
-              help="Total media budget divided by the extra accounts it produces.")
+              help=f"Total media budget divided by the extra {US} it produces.")
     if show_truth and r.true_total_new > 0:
         st.caption(f"True: ${r.total_budget / r.true_total_new:,.0f}")
 
 if changed:
     sentence = (f"The model expects this plan to deliver **{change['median']:+,.0f} "
-                f"accounts a year** vs. today ({change['low']:+,.0f} to "
+                f"{US} a year** vs. today ({change['low']:+,.0f} to "
                 f"{change['high']:+,.0f}), with a **{r.chance_better():.0%} chance** of "
                 f"beating today's plan.")
     if show_truth and np.sign(r.true_change) != np.sign(change["median"]):
@@ -174,7 +176,7 @@ for ch in cat.channels:
                    f"{money(budgets[ch])}",
         "Budget today": money(cat.current_spend[ch]),
         "Budget in plan": money(budgets[ch]),
-        "Change in accounts (median)": s["median"], "Low": s["low"], "High": s["high"],
+        "Change (best estimate)": s["median"], "Low": s["low"], "High": s["high"],
         "True change": r.true_channel_new[ch] - r.true_channel_current[ch],
     })
 by_channel = pd.DataFrame(rows)
@@ -182,7 +184,7 @@ order = list(by_channel["channel"])
 base = alt.Chart(by_channel).encode(
     y=alt.Y("channel:N", sort=order, title=None, axis=alt.Axis(labelLimit=320)))
 tooltip = [alt.Tooltip("channel:N", title="Channel"),
-           alt.Tooltip("Change in accounts (median):Q", format="+,.0f"),
+           alt.Tooltip("Change (best estimate):Q", format="+,.0f"),
            alt.Tooltip("Low:Q", format="+,.0f", title="Likely range from"),
            alt.Tooltip("High:Q", format="+,.0f", title="to")]
 if show_truth:
@@ -190,8 +192,8 @@ if show_truth:
 layers = [
     alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color=AXIS).encode(x="x:Q"),
     base.mark_bar(color=BLUE, height=16, cornerRadius=3).encode(
-        x=alt.X("Change in accounts (median):Q",
-                title="Change in extra accounts per year"),
+        x=alt.X("Change (best estimate):Q",
+                title=f"Change in extra {US} per year"),
         tooltip=tooltip),
     base.mark_rule(color=INK_2, strokeWidth=2).encode(x="Low:Q", x2="High:Q",
                                                       tooltip=tooltip),
@@ -209,7 +211,7 @@ if changed:
 # ---------------------------------------------------------------------------
 
 st.subheader("Where each channel saturates")
-st.caption("Each curve shows extra accounts per year at each annual budget. Where it "
+st.caption(f"Each curve shows extra {US} per year at each annual budget. Where it "
            "flattens, more money buys little. Blue line = the model's best estimate, "
            "shaded = likely range, hollow dot = today, filled dot = your plan"
            + (", black dashed line = the true curve." if show_truth else "."))
@@ -220,18 +222,18 @@ for ch in cat.channels:
     points = pd.DataFrame({
         "which": ["Today", "Your plan"],
         "spend_m": [cat.current_spend[ch] / 1e6, budgets[ch] / 1e6],
-        "accounts": [float(np.median(sc.read_curve(cat.grid, cat.draws[ch], m)))
+        "outcome": [float(np.median(sc.read_curve(cat.grid, cat.draws[ch], m)))
                      for m in (m_today, m_plan)],
     })
     x = alt.X("spend_m:Q", title="Annual spend ($M)")
     curve_tip = [alt.Tooltip("spend_m:Q", title="Spend ($M)", format=",.2f"),
-                 alt.Tooltip("median:Q", title="Extra accounts (best estimate)",
+                 alt.Tooltip("median:Q", title=f"Extra {US} (best estimate)",
                              format=",.0f"),
                  alt.Tooltip("low:Q", title="Likely range from", format=",.0f"),
                  alt.Tooltip("high:Q", title="to", format=",.0f")]
     chart_layers = [
         alt.Chart(bands).mark_area(color=BAND).encode(
-            x=x, y=alt.Y("low:Q", title="Extra accounts / year"), y2="high:Q"),
+            x=x, y=alt.Y("low:Q", title=f"Extra {US} / year"), y2="high:Q"),
         alt.Chart(bands).mark_line(color=BLUE, strokeWidth=2).encode(
             x=x, y="median:Q", tooltip=curve_tip),
     ]
@@ -240,23 +242,23 @@ for ch in cat.channels:
             color=INK, strokeWidth=2, strokeDash=[5, 3]).encode(
             x=x, y="truth:Q",
             tooltip=[alt.Tooltip("spend_m:Q", title="Spend ($M)", format=",.2f"),
-                     alt.Tooltip("truth:Q", title="True extra accounts", format=",.0f")]))
+                     alt.Tooltip("truth:Q", title=f"True extra {US}", format=",.0f")]))
     point_tip = [alt.Tooltip("which:N", title=""),
                  alt.Tooltip("spend_m:Q", title="Spend ($M)", format=",.2f"),
-                 alt.Tooltip("accounts:Q", title="Extra accounts", format=",.0f")]
+                 alt.Tooltip("outcome:Q", title=f"Extra {US}", format=",.0f")]
     chart_layers += [
         alt.Chart(points[points["which"] == "Today"]).mark_point(
             shape="circle", size=90, filled=False, color=INK, strokeWidth=2).encode(
-            x=x, y="accounts:Q", tooltip=point_tip),
+            x=x, y="outcome:Q", tooltip=point_tip),
         alt.Chart(points[points["which"] == "Your plan"]).mark_point(
             shape="circle", size=90, filled=True, color=BLUE, stroke="white",
-            strokeWidth=1.5, opacity=1).encode(x=x, y="accounts:Q", tooltip=point_tip),
+            strokeWidth=1.5, opacity=1).encode(x=x, y="outcome:Q", tooltip=point_tip),
     ]
     # One full-width chart per channel, stacked, so each stays readable.
     mc, true_mc = sc.marginal_cost(cat, ch, budgets[ch])
     st.markdown(f"**{cat.channel_labels[ch]}** · {money(budgets[ch])} in your plan "
                 f"(today {money(cat.current_spend[ch])})")
-    st.caption(f"Next account at this budget: about **${mc['median']:,.0f}** "
+    st.caption(f"Next {U} at this budget: about **${mc['median']:,.0f}** "
                f"(likely ${mc['low']:,.0f} to ${mc['high']:,.0f})"
                + (f" · True: ${true_mc:,.0f}" if show_truth else ""))
     st.altair_chart(alt.layer(*chart_layers).properties(height=240), width="stretch")
@@ -270,20 +272,20 @@ with st.expander("Numbers behind the charts"):
     st.dataframe(table.round(0), hide_index=True)
 
 st.subheader("Read before deciding")
-# Which channel is cheapest for the next account at today's budget: model vs. truth.
+# Which channel is cheapest for the next outcome at today's budget: model vs. truth.
 today_costs = {ch: sc.marginal_cost(cat, ch, cat.current_spend[ch]) for ch in cat.channels}
 model_cheapest = min(cat.channels, key=lambda ch: today_costs[ch][0]["median"])
 true_cheapest = min(cat.channels, key=lambda ch: today_costs[ch][1])
 if model_cheapest != true_cheapest:
     ranking_note = (f" Here, at today's budget the model ranks "
                     f"{in_sentence(cat.channel_labels[model_cheapest])} as the cheapest "
-                    f"next account; the truth is "
+                    f"next {U}; the truth is "
                     f"{in_sentence(cat.channel_labels[true_cheapest])}. "
                     "Turn on *Compare with the truth* to see it.")
 else:
     ranking_note = (f" Here, the model and the truth agree that "
                     f"{in_sentence(cat.channel_labels[true_cheapest])} is the cheapest "
-                    "next account at today's budget.")
+                    f"next {U} at today's budget.")
 st.markdown(
     "- **These are a model's projections, not guarantees.** The data is simulated and "
     f"{cat.brand} is fictional.\n"

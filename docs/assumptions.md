@@ -302,6 +302,35 @@ search's average cost per account ($168 vs. $197; true $150). Fit 1 is kept for 
 
 ---
 
+## Healthcare model (Phase 5)
+
+Fit the same way as the bank's main model (`python src/fit_model.py --category healthcare
+--aks`): Meridian 2.2.0 defaults, automatic knot selection (47 knots), both non-media factors
+as controls, 10 chains, 12 minutes. Saved in `models/healthcare/aks/`.
+
+**Diagnostics:** media parameters converge cleanly (R-hat at most 1.005, ESS above 3,000).
+The baseline and the two controls miss the strict standard (R-hat up to 1.05, lowest ESS
+325–385), and 0.86% of draws are divergent. Meridian's health check passes.
+
+**Validation (`models/healthcare/aks/validation/`): poor on paid search, the most important
+channel.**
+
+- TV, out-of-home and paid social: the true average cost, marginal cost, carryover and
+  saturation point are inside the model's 90% intervals. TV is close on all four.
+- **Paid search:** the model puts its average cost per request at $249, more than 3x the
+  true $80, and the truth is outside the interval. Its marginal cost is $599 vs. a true $245.
+- So the model ranks paid search as the *worst* place for the next dollar, when it is truly
+  the best. Media's share of requests is 16.8% vs. a true 22.7%, also outside the interval.
+- Search spend rises with the illness index (within-market correlation 0.49), and both the
+  illness control and the automatic-knot baseline can explain the same winter rises. The
+  likely explanation, not yet confirmed, is that the model credits illness and the baseline
+  with part of what search did. This is the confounding trap built into the data.
+
+**Decision: healthcare is not in the scenario planner** until this is fixed. Per the project
+brief, a category that validates poorly is fixed or left out.
+
+---
+
 ## Scenario planner (Phase 4)
 
 The planner (`app/planner.py`, math in `app/scenario.py`) reads the main model's exported

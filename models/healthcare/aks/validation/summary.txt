@@ -1,0 +1,39 @@
+Validation: Healthcare (Halderin Health)
+Fit: models/healthcare/aks
+Estimates are posterior medians; intervals are 90% credible intervals.
+
+True value inside the model's 90% interval:
+  Average cost per appointment request: 3 of 4 (missed: Paid search)
+  Marginal cost per appointment request: 3 of 4 (missed: Paid search)
+  Carryover (weekly decay): 4 of 4 (missed: none)
+  Saturation point: 4 of 4 (missed: none)
+  Media share of appointment requests: estimate 16.8% (90%: 12.8-22.6%), true 22.7% -> outside
+
+Interval barely narrower than the prior's (at least 80% as wide), so the data pinned it down only loosely:
+  TV, saturation point: 92% of prior width
+  Paid search, carryover (weekly decay): 95% of prior width
+  Paid search, saturation point: 96% of prior width
+  Paid social, saturation point: 96% of prior width
+
+Cheapest next dollar (marginal cost per appointment request, lowest first):
+  True  Paid search $245, Paid social $278, TV $293, Out-of-home $617
+  Model Paid social $238, TV $312, Out-of-home $466, Paid search $599
+
+Every estimate:
+      label          measure  truth  estimate  ci_lo    ci_hi  inside_90pct
+         TV         avg_cost 200.00    207.77 165.53   262.78          True
+         TV    marginal_cost 292.85    311.65 243.80   413.96          True
+         TV            decay   0.55      0.56   0.46     0.64          True
+         TV saturation_point   2.00      1.88   1.15     2.86          True
+Out-of-home         avg_cost 250.00    193.73 128.13   290.32          True
+Out-of-home    marginal_cost 616.83    465.74 286.29   985.32          True
+Out-of-home            decay   0.25      0.37   0.13     0.56          True
+Out-of-home saturation_point   0.60      0.61   0.17     1.72          True
+Paid search         avg_cost  80.00    249.11 110.91   674.63         False
+Paid search    marginal_cost 244.66    599.44 262.23 1,967.88         False
+Paid search            decay   0.10      0.52   0.07     0.92          True
+Paid search saturation_point   0.50      0.85   0.19     2.08          True
+Paid social         avg_cost 150.00    124.11  65.13   286.56          True
+Paid social    marginal_cost 278.36    237.78 136.89   606.90          True
+Paid social            decay   0.15      0.30   0.03     0.74          True
+Paid social saturation_point   1.20      1.20   0.39     2.32          True

@@ -37,12 +37,13 @@ class Category:
     label: str
     brand: str
     outcome_label: str
+    outcome_unit: str         # one outcome in words, e.g. "account"
     channels: list            # channel keys, in config order
     channel_labels: dict      # key -> display name
     current_spend: dict       # key -> current annual spend ($)
     grid: np.ndarray          # spend multipliers the curves are known at (0 to 2)
-    draws: dict               # key -> array (n_draws, n_grid): extra accounts per year
-    true_curves: dict         # key -> array (n_grid,): true extra accounts per year
+    draws: dict               # key -> array (n_draws, n_grid): extra outcomes per year
+    true_curves: dict         # key -> array (n_grid,): true extra outcomes per year
     model_dir: Path
     fit_info: dict            # settings and date of the model fit
 
@@ -98,6 +99,7 @@ def load_category(key, path=CONFIG_PATH):
 
     return Category(
         key=key, label=c["label"], brand=c["brand"], outcome_label=c["outcome_label"],
+        outcome_unit=c["outcome_unit"],
         channels=channels,
         channel_labels={ch: c["channels"][ch]["label"] for ch in channels},
         current_spend=current_spend, grid=grid, draws=draws, true_curves=true_curves,
@@ -141,7 +143,7 @@ def summarize(values):
 @dataclass
 class Result:
     budgets: dict                # key -> plan's annual spend ($)
-    channel_new: dict            # key -> draws of extra accounts/yr under the plan
+    channel_new: dict            # key -> draws of extra outcomes/yr under the plan
     channel_current: dict        # key -> draws under the current plan
     total_new: np.ndarray
     total_current: np.ndarray
@@ -186,7 +188,7 @@ def evaluate(cat, budgets):
 
 
 def marginal_cost(cat, ch, spend):
-    """What one more extra account costs at this spend level (the next dollar).
+    """What one more extra outcome (e.g., an account) costs at this spend level (the next dollar).
 
     It's 1 / the curve's slope, measured across one grid step on each side of
     the spend level (one side at the ends). Returns the model's median and 90%

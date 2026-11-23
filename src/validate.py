@@ -32,9 +32,10 @@ from simulate import (AXIS, BLUE_RAMP, GRID, INK, INK_2, MUTED, SERIES_1, SERIES
                       SURFACE, load_category, style_axis)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+# Titles use each category's outcome unit (e.g., "account", "appointment request").
 MEASURES = {
-    "avg_cost": "Average cost per account",
-    "marginal_cost": "Marginal cost per account",
+    "avg_cost": "Average cost per {unit}",
+    "marginal_cost": "Marginal cost per {unit}",
     "decay": "Carryover (weekly decay)",
     "saturation_point": "Saturation point",
 }
@@ -42,6 +43,10 @@ MEASURES = {
 # prior interval was pinned down only loosely by the data (a project choice).
 MOSTLY_PRIOR = 0.8
 RATIO_LIMITS = (0.1, 10)
+
+
+def measure_titles(cfg):
+    return {k: v.format(unit=cfg["outcome_unit"]) for k, v in MEASURES.items()}
 
 
 # ---------------------------------------------------------------------------
@@ -61,7 +66,7 @@ def build_comparison(cfg, truth, metrics, params):
                          "inside_90pct": lo <= true_value <= hi,
                          "width_vs_prior": width_vs_prior})
 
-        # Average cost per account = Meridian's CPIK (cost per incremental KPI).
+        # Average cost per outcome = Meridian's CPIK (cost per incremental KPI).
         add("avg_cost", t["average_cost_per_incremental_outcome"],
             post.loc[(ch, "median"), "cpik"], post.loc[(ch, "ci_lo"), "cpik"],
             post.loc[(ch, "ci_hi"), "cpik"])
@@ -96,12 +101,12 @@ def write_summary(cfg, comp, share, fit_dir, out_path):
              f"Fit: {fit_dir.relative_to(PROJECT_ROOT)}",
              "Estimates are posterior medians; intervals are 90% credible intervals.", ""]
     lines.append("True value inside the model's 90% interval:")
-    for measure, title in MEASURES.items():
+    for measure, title in measure_titles(cfg).items():
         d = comp[comp["measure"] == measure]
         missed = ", ".join(d.loc[~d["inside_90pct"], "label"]) or "none"
         lines.append(f"  {title}: {d['inside_90pct'].sum()} of {len(d)} (missed: {missed})")
     inside = share["ci_lo"] <= share["truth"] <= share["ci_hi"]
-    lines.append(f"  Media share of accounts: estimate {share['estimate']:.1f}% "
+    lines.append(f"  Media share of {cfg['outcome_unit']}s: estimate {share['estimate']:.1f}% "
                  f"(90%: {share['ci_lo']:.1f}-{share['ci_hi']:.1f}%), true {share['truth']:.1f}%"
                  f" -> {'inside' if inside else 'outside'}")
 
@@ -109,12 +114,12 @@ def write_summary(cfg, comp, share, fit_dir, out_path):
               f"{MOSTLY_PRIOR:.0%} as wide), so the data pinned it down only loosely:"]
     weak = comp[comp["width_vs_prior"] >= MOSTLY_PRIOR]
     for _, r in weak.iterrows():
-        lines.append(f"  {r['label']}, {MEASURES[r['measure']].lower()}: "
+        lines.append(f"  {r['label']}, {measure_titles(cfg)[r['measure']].lower()}: "
                      f"{r['width_vs_prior']:.0%} of prior width")
     if weak.empty:
         lines.append("  none")
 
-    lines += ["", "Cheapest next dollar (marginal cost per account, lowest first):"]
+    lines += ["", f"Cheapest next dollar (marginal cost per {cfg['outcome_unit']}, lowest first):"]
     mc = comp[comp["measure"] == "marginal_cost"]
     for name, col in [("True", "truth"), ("Model", "estimate")]:
         ranked = mc.sort_values(col)
@@ -139,9 +144,10 @@ def chart_scorecard(cfg, comp, out_path):
     labels = [cfg["channels"][ch]["label"] for ch in channels]
     y = np.arange(len(channels))[::-1]
     lo, hi = RATIO_LIMITS
-    fig, axes = plt.subplots(1, len(MEASURES), figsize=(13, 3.9), sharey=True)
+    titles = measure_titles(cfg)
+    fig, axes = plt.subplots(1, len(titles), figsize=(13, 3.9), sharey=True)
     fig.patch.set_facecolor(SURFACE)
-    for ax, (measure, title) in zip(axes, MEASURES.items()):
+    for ax, (measure, title) in zip(axes, titles.items()):
         style_axis(ax)
         ax.grid(axis="y", visible=False)
         ax.grid(axis="x", color=GRID, linewidth=0.6)
@@ -204,7 +210,7 @@ def chart_response_curves(cfg, est, true, out_path):
         ax.set_xlabel("Annual spend ($M)", fontsize=8, color=INK_2)
         ax.set_xlim(left=0)
         ax.set_ylim(bottom=0)
-    axes[0].set_ylabel("Extra accounts / year", fontsize=8, color=INK_2)
+    axes[0].set_ylabel(f"Extra {cfg['outcome_unit']}s / year", fontsize=8, color=INK_2)
     handles = [Line2D([], [], color=INK, linewidth=2, label="True curve"),
                Line2D([], [], color=SERIES_1, linewidth=2, label="Model (best estimate)"),
                Patch(color=BLUE_RAMP[0], label="Model's 90% interval"),
