@@ -1,0 +1,118 @@
+category: Automotive (Ostrawick Auto Group)
+mode: full fit
+fitted: 2026-11-23 22:50 UTC
+meridian version: 2.2.0
+sampling: 10 chains; adapt 1000, burn-in 500, keep 1000; 500 prior draws; seed 20261118
+sampler target acceptance: 0.85
+sampling minutes: 10.8
+cpu cores: 2
+baseline: automatic knot selection
+baseline knots: 57, at weeks starting 2023-01-02, 2023-02-06, 2023-02-13, 2023-02-27, 2023-03-13, 2023-04-10, 2023-04-17, 2023-04-24, 2023-05-15, 2023-05-22, 2023-06-05, 2023-06-19, 2023-07-03, 2023-07-17, 2023-08-21, 2023-08-28, 2023-10-02, 2023-10-16, 2023-11-06, 2023-12-25, 2024-01-01, 2024-01-22, 2024-02-19, 2024-03-25, 2024-04-01, 2024-05-13, 2024-05-20, 2024-07-01, 2024-07-08, 2024-08-05, 2024-08-26, 2024-09-02, 2024-09-16, 2024-10-21, 2024-12-09, 2024-12-23, 2025-01-06, 2025-02-03, 2025-02-17, 2025-02-24, 2025-03-03, 2025-03-31, 2025-04-07, 2025-05-05, 2025-05-19, 2025-06-16, 2025-06-23, 2025-06-30, 2025-08-18, 2025-09-01, 2025-09-15, 2025-10-13, 2025-10-20, 2025-10-27, 2025-11-10, 2025-11-17, 2025-12-22
+controls used: sales_events, manufacturer_incentive
+controls left out: none
+priors: Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)
+
+== Convergence (R-hat; Meridian flags values above 1.2) ==
+          param  n_params  avg_r_hat  max_r_hat  percent_bad_r_hat row_idx_bad_r_hat col_idx_bad_r_hat
+0       alpha_m       4.0   1.001842   1.003771                0.0                []                []
+1       beta_gm      40.0   1.006447   1.033137                0.0                []                []
+2        beta_m       4.0   1.008437   1.030404                0.0                []                []
+3          ec_m       4.0   1.001159   1.002591                0.0                []                []
+4         eta_m       4.0   1.018047   1.066733                0.0                []                []
+5       gamma_c       2.0   1.001570   1.002476                0.0                []                []
+6      gamma_gc      20.0   1.001770   1.008281                0.0                []                []
+7   knot_values      57.0   1.033058   1.059710                0.0                []                []
+8          mu_t     156.0   1.036093   1.059710                0.0                []                []
+9         roi_m       4.0   1.003995   1.007487                0.0                []                []
+10        sigma       1.0   1.008500   1.008500                0.0                []                []
+11        tau_g      10.0   1.017245   1.049904                0.0                []                []
+12         xi_c       2.0   1.002746   1.004764                0.0                []                []
+
+== Sampler health ==
+Divergences in kept draws: 378 of 10,000 (3.78%)
+
+Effective sample size, lowest value in each parameter group (recommended: above 400)
+             min_bulk_ess  min_tail_ess
+alpha_m            2365.0        5666.0
+beta_gm             190.0          56.0
+beta_m              339.0        1124.0
+ec_m               5267.0        3220.0
+eta_m               255.0          59.0
+gamma_c            6758.0        6774.0
+gamma_gc           1785.0        7122.0
+knot_values         153.0          61.0
+mu_t                153.0          61.0
+roi_m              1298.0        1720.0
+sigma              1988.0        7076.0
+tau_g               255.0          62.0
+xi_c               3425.0        4592.0
+
+== Meridian's health checks ==
+========================================
+Model Quality Checks
+========================================
+Overall Status: PASS
+Summary: Passed: No major quality issues were identified.
+Health Score: 100.0
+
+Check Results:
+----------------------------------------
+Convergence Check:
+  Status: PASS
+  Recommendation: The model has likely converged, as all parameters have R-hat values < 1.2.
+----------------------------------------
+Baseline Check:
+  Status: PASS
+  Recommendation: The posterior probability that the baseline is negative is 0.00. We recommend visually inspecting the baseline time series in the Model Fit charts to confirm this.
+----------------------------------------
+BayesianPPP Check:
+  Status: PASS
+  Recommendation: The Bayesian posterior predictive p-value is 0.97. The observed total outcome is consistent with the model's posterior predictive distribution.
+----------------------------------------
+GoodnessOfFit Check:
+  Status: PASS
+  Recommendation: R-squared = 0.8819, MAPE = 0.0277, and wMAPE = 0.0278. These goodness-of-fit metrics are intended for guidance and relative comparison.
+----------------------------------------
+PriorPosteriorShift Check:
+  Status: PASS
+  Recommendation: The model has successfully learned from the data. This is a positive sign that your data was informative.
+
+== Estimates (posterior; ci = credible interval) ==
+
+pct_of_contribution
+metric           mean   median    ci_lo    ci_hi
+channel                                         
+paid_search    7.3410   6.9232   2.7555  13.3361
+paid_social    5.6281   5.2481   1.8713  10.9124
+tv             5.3120   5.2315   3.8619   7.0812
+radio          1.8995   1.6938   0.7983   3.7078
+All Channels  20.1806  19.8466  13.6107  27.9721
+
+roi
+metric          mean  median   ci_lo   ci_hi
+channel                                     
+paid_search   0.0005  0.0004  0.0002  0.0008
+paid_social   0.0005  0.0005  0.0002  0.0010
+tv            0.0007  0.0007  0.0005  0.0009
+radio         0.0004  0.0003  0.0002  0.0007
+All Channels  0.0005  0.0005  0.0003  0.0007
+
+mroi
+metric          mean  median   ci_lo   ci_hi
+channel                                     
+paid_search   0.0002  0.0002  0.0001  0.0004
+paid_social   0.0002  0.0002  0.0001  0.0005
+tv            0.0005  0.0005  0.0003  0.0006
+radio         0.0002  0.0002  0.0001  0.0004
+All Channels     NaN     NaN     NaN     NaN
+
+cpik
+metric             mean     median      ci_lo      ci_hi
+channel                                                 
+paid_search   2737.6844  2287.6370  1187.5821  5747.6242
+paid_social   2537.2931  2039.0735   980.6496  5718.5310
+tv            1499.7621  1472.7936  1088.0771  1995.0866
+radio         3376.7341  3032.5243  1385.3518  6434.3029
+All Channels  2046.4372  1984.2354  1407.8448  2893.3503
+
+Steps that failed: none
