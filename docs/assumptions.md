@@ -329,6 +329,30 @@ channel.**
 **Decision: healthcare is not in the scenario planner** until this is fixed. Per the project
 brief, a category that validates poorly is fixed or left out.
 
+### Calibrating paid search with a simulated lift test
+
+A real team facing this would run an experiment on the channel and feed the result to the
+model as its prior. `src/lift_test.py` simulates that experiment, and `src/fit_model.py
+--calibrate` uses it. Meridian calls this calibration [M13], [M14].
+
+| Item | Value | Label | Rationale |
+|---|---|---|---|
+| Test design | Geo holdout: paid search paused in 3 of 10 markets (picked at random) for 8 weeks from Sept. 8, 2025; 2 more weeks measured while carryover fades; 12-week reference period before | Assumption | Measures average lift against zero spend, the estimand Meridian's calibration expects [M13], [M14]. Run outside flu season so illness doesn't distort it, and inside the modeling window so recency isn't an issue [M14]. |
+| Estimator | Difference-in-differences: the test markets' drop below what the 7 control markets' trend predicts | Assumption | A standard, simple way to read a geo test. |
+| Standard error | Spread of the estimate across 2,000 reruns with fresh noise | Assumption | A real test estimates this from its own data. Reruns capture outcome noise but not the method's small built-in bias (below). |
+| Modeling data | Unchanged: the pause doesn't appear in the data the model is fit on | Assumption | A simplification. In reality the paused weeks would also be in the data and would help the model directly. |
+| Prior for paid search | LogNormal with the test's measured ROI as its mean and its standard error as its sd | Assumption | Meridian's calibration tool widens the sd for differences in spend level, recency and duration [M13]. Recency and duration differences are small here. The spend-level widening (the test covers 3 of 10 markets) is **not** applied, which makes this prior somewhat more confident than Meridian's tool would. |
+| Priors for the other channels | Exactly Meridian's default for a non-revenue outcome: ROI mean 0.0127, sd 0.0122 appointment requests per $ | Sourced [M15] | Rebuilt with Meridian's own formula, so only paid search differs from the uncalibrated fit. |
+
+**Result of the simulated test:** measured ROI 0.0126 ± 0.0039 appointment requests per
+dollar (about $80 per request). True ROI during the test weeks: 0.0133 ($75). Across 2,000
+reruns, the method averages 0.0118 ($85): a slight underestimate, because other channels'
+flights differ between test and control markets. True ROI over all 3 years: 0.0125 ($80). The
+uncalibrated model's estimate was $249.
+
+Meridian's default prior for search was already centered near the truth (about $79 per
+request) but very wide (sd ±96% of the mean). The test mainly **narrows** it (±31%).
+
 ---
 
 ## Scenario planner (Phase 4)
@@ -379,6 +403,18 @@ draws. It never fits a model.
   Media Mix Modeling with Carryover and Shape Effects.* Google Inc.
   https://research.google/pubs/bayesian-methods-for-media-mix-modeling-with-carryover-and-shape-effects/
 - **[F1]** FDIC BankFind Suite institution search API. https://api.fdic.gov/banks/institutions (queried 2026-11-17)
+- **[M13]** Google Meridian, "Set custom ROI priors using past experiments" (calibration
+  workflow; the standard error is widened for spend, recency and duration differences; designed
+  for average-lift experiments against zero spend).
+  https://developers.google.com/meridian/docs/advanced-modeling/set-custom-priors-past-experiments (accessed 2026-11-23)
+- **[M14]** Google Meridian, "ROI priors and calibration" (estimand, timing and population
+  differences between experiments and the model; `lognormal_dist_from_mean_std`).
+  https://developers.google.com/meridian/docs/advanced-modeling/roi-priors-and-calibration (accessed 2026-11-23)
+- **[M15]** Google Meridian 2.2.0 source code, `meridian/model/prior_distribution.py`
+  (`_get_total_media_contribution_prior`: ROI mean = P_MEAN x total KPI / total spend, sd =
+  P_SD x total KPI / sqrt(sum of squared channel spend)) and `meridian/constants.py`
+  (`P_MEAN = 0.4`, `P_SD = 0.2`). A custom `roi_m` prior replaces this default.
+  https://github.com/google/meridian/blob/v2.2.0/meridian/model/prior_distribution.py (accessed 2026-11-23)
 - **[C1]** U.S. Centers for Disease Control and Prevention, "Flu Season" (flu activity most
   often peaks December–February, with February the most common peak month; impact varies
   by season). https://www.cdc.gov/flu/about/season.html (page dated 2025-09-26; accessed 2026-11-20)

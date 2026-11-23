@@ -1,0 +1,25 @@
+{
+  "category": "healthcare",
+  "tests": [
+    {
+      "channel": "paid_search",
+      "label": "Paid search",
+      "design": "Geo holdout: paid_search paused in 3 of 10 markets for 8 weeks, measured for 10 weeks against a 12-week reference period",
+      "test_markets": [
+        "market_01",
+        "market_06",
+        "market_08"
+      ],
+      "test_start": "2025-09-08",
+      "test_end": "2025-11-02",
+      "spend_withheld": 60221.37,
+      "measured_incremental_outcome": 756.8,
+      "measured_roi": 0.012566219606071141,
+      "standard_error": 0.003910778873777541,
+      "true_roi_in_test": 0.01334000813160166,
+      "estimator_average_over_replicates": 0.011790768547158045,
+      "replicates": 2000,
+      "notes": "ROI = extra outcomes per dollar (here, appointment requests per $). measured_roi and standard_error are what the experiment reports; true_roi_in_test is known only because the data is simulated."
+    }
+  ]
+}

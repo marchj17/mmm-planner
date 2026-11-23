@@ -164,6 +164,16 @@ categories:
         effect: -0.10                  # -10% appointment requests from opening week on
     spend_driver: respiratory_illness  # search and social spend rise when illness spreads
 
+    lift_tests:                        # simulated experiments that calibrate the model
+      - channel: paid_search
+        n_test_markets: 3              # geo holdout: pause the channel in these markets
+        pre_weeks: 12                  # reference period before the test
+        test_start_week: 140           # week index in the data (week of Sept 8, 2025)
+        test_weeks: 8
+        cooldown_weeks: 2              # keep measuring while carryover fades
+        replicates: 2000               # repeat the noise to estimate the standard error
+        random_seed: 20261123
+
     channels:
       tv:
         label: "TV"

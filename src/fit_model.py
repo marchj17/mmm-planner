@@ -27,6 +27,11 @@ Run from the project folder, with the codespace's virtual environment active:
                   starting with this. Every control is included, because a
                   national one (like the sign-up bonus) is no longer absorbed by
                   weekly effects. Output goes to models/<category>/aks/.
+--calibrate       Uses the category's lift test results (data/<category>/
+                  lift_tests.json, from src/lift_test.py) as the ROI prior for
+                  the tested channels. Every other channel keeps exactly the
+                  prior Meridian uses by default. Output folder gets
+                  "_calibrated" (e.g., models/<category>/aks_calibrated/).
 """
 
 import argparse
@@ -39,6 +44,8 @@ from pathlib import Path
 
 import arviz as az
 import meridian
+from meridian import constants
+from meridian.model import prior_distribution
 import numpy as np
 import pandas as pd
 from immutabledict import immutabledict  # installed with Meridian
@@ -98,6 +105,36 @@ def describe_knots(mmm, df):
     if len(locations) == len(weeks):
         return f"{len(locations)} (one per week)"
     return f"{len(locations)}, at weeks starting " + ", ".join(weeks[i] for i in locations)
+
+
+def calibrated_roi_prior(cfg, df, lift_tests):
+    """ROI priors: lift test results for tested channels, Meridian's default for the rest.
+
+    When the outcome isn't revenue, Meridian's default gives every channel the
+    same ROI prior, sized so media drives P_MEAN (40%) of the outcome with
+    sd P_SD (20%). This rebuilds that exact prior with Meridian's own formula
+    (`_get_total_media_contribution_prior` in prior_distribution.py, v2.2.0),
+    then swaps in a lift test's measured ROI and standard error where one exists.
+    Returns the prior and a readable description of it.
+    """
+    channels = list(cfg["channels"])
+    kpi = float(df[cfg["outcome"]].sum())
+    spend = np.array([df[f"{ch}_spend"].sum() for ch in channels], dtype=float)
+    default_mean = constants.P_MEAN * kpi / spend.sum()
+    default_sd = constants.P_SD * kpi / np.sqrt(np.sum(spend ** 2))
+    means, sds = [default_mean] * len(channels), [default_sd] * len(channels)
+    sources = ["default"] * len(channels)
+    for test in lift_tests:
+        i = channels.index(test["channel"])
+        means[i], sds[i] = test["measured_roi"], test["standard_error"]
+        sources[i] = f"lift test {test['test_start']} to {test['test_end']}"
+    prior = prior_distribution.PriorDistribution(
+        roi_m=prior_distribution.lognormal_dist_from_mean_std(means, sds))
+    unit = cfg["outcome_unit"]
+    lines = [f"{ch}: ROI prior mean {m:.4f} sd {s:.4f} {unit}s per $ "
+             f"(about ${1 / m:,.0f} per {unit}; {src})"
+             for ch, m, s, src in zip(channels, means, sds, sources)]
+    return prior, lines
 
 
 def build_input_data(cfg, df, controls):
@@ -271,6 +308,8 @@ def main():
                              f"{MERIDIAN_DEFAULT_TARGET_ACCEPT}); higher = smaller steps")
     parser.add_argument("--aks", action="store_true",
                         help="use Meridian's Automatic Knot Selection for the baseline")
+    parser.add_argument("--calibrate", action="store_true",
+                        help="use lift test results as ROI priors for tested channels")
     args = parser.parse_args()
 
     cfg = load_category(args.config, args.category)
@@ -279,6 +318,7 @@ def main():
         out_dir = out_dir / "quick_test"
     else:
         parts = ((["aks"] if args.aks else [])
+                 + (["calibrated"] if args.calibrate else [])
                  + ([f"target_accept_{args.target_accept:g}"]
                     if args.target_accept is not None else []))
         if parts:
@@ -315,11 +355,21 @@ def main():
     print(f"CPU cores on this machine: {os.cpu_count()}")
 
     input_data = build_input_data(cfg, df, controls)
-    # Default settings throughout. Because the outcome isn't revenue, Meridian's
-    # default prior expects paid media to drive about 40% of the outcome
-    # (standard deviation 20%). The true share in this data is about 21%.
-    mmm = model.Meridian(input_data=input_data,
-                         model_spec=spec.ModelSpec(enable_aks=args.aks))
+    # Default settings unless --calibrate. Because the outcome isn't revenue,
+    # Meridian's default prior expects paid media to drive about 40% of the
+    # outcome (standard deviation 20%).
+    spec_kwargs = {"enable_aks": args.aks}
+    priors_note = "Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)"
+    if args.calibrate:
+        tests_path = PROJECT_ROOT / "data" / args.category / "lift_tests.json"
+        if not tests_path.exists():
+            raise SystemExit(f"No {tests_path.relative_to(PROJECT_ROOT)}. "
+                             f"Run src/lift_test.py --category {args.category} first.")
+        tests = json.loads(tests_path.read_text())["tests"]
+        spec_kwargs["prior"], prior_lines = calibrated_roi_prior(cfg, df, tests)
+        priors_note = "Calibrated ROI priors: " + "; ".join(prior_lines)
+        print("ROI priors (calibrated):\n  " + "\n  ".join(prior_lines))
+    mmm = model.Meridian(input_data=input_data, model_spec=spec.ModelSpec(**spec_kwargs))
     print(f"Meridian sees {mmm.n_geos} markets, {mmm.n_times} weeks, "
           f"{mmm.n_media_channels} media channels.")
     knots = describe_knots(mmm, df)
@@ -361,8 +411,7 @@ def main():
         "baseline knots": knots,
         "controls used": ", ".join(controls) or "none",
         "controls left out": ", ".join(dropped) or "none",
-        "priors": "Meridian defaults (total paid media contribution prior: "
-                  "mean 40%, sd 20%)",
+        "priors": priors_note,
     }
     (out_dir / "fit_info.json").write_text(json.dumps(info, indent=2) + "\n")
 
