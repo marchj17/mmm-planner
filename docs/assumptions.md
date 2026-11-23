@@ -366,6 +366,27 @@ the tight search prior and the data pull in opposite directions, and the chains 
 different compromises. Its estimates can't be trusted until a fit converges. So the next try
 follows Meridian's guidance and widens the prior (the main row above).
 
+**Second calibrated fit (Meridian-adjusted prior, `models/healthcare/aks_calibrated/`):**
+
+| | Uncalibrated | Raw calibration | Meridian-adjusted |
+|---|---|---|---|
+| Paid search avg. cost per request (true $80) | $249 (outside interval) | $111 | $168 (just outside: 87–339) |
+| Paid search marginal cost (true $245) | $599 (outside) | $360 | $439 |
+| Media share of requests (true 22.7%) | 16.8% (outside) | 21.2% | 18.6% |
+| Divergent draws | 0.86% | 4.6% | 1.1% |
+| Worst R-hat: media parameters / baseline and controls | 1.005 / 1.05 | 1.07 / 1.29 | 1.01 / 1.27 |
+| Meridian's convergence check | Pass | Fail | Fail |
+
+- The media parameters now converge cleanly (R-hat at most 1.01, effective sample size above
+  800). The baseline and the two controls do not (R-hat up to 1.27, ESS as low as 34): the
+  chains disagree about how to split the winter rises between the illness index and the
+  baseline.
+- The tighter the prior on search, the closer its estimate to the truth, but the harder the
+  model is to sample. The experiment and the observational data disagree, and the model has to
+  reconcile them.
+- None of the three gets the cheapest-next-dollar ranking right (true: search first). All
+  three correctly put out-of-home last.
+
 ---
 
 ## Scenario planner (Phase 4)
