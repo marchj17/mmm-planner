@@ -1,0 +1,87 @@
+{
+  "category": "automotive",
+  "brand": "Ostrawick Auto Group",
+  "outcome": "vehicles_sold",
+  "random_seed": 20261124,
+  "n_weeks": 156,
+  "n_geos": 10,
+  "max_lag": 8,
+  "notes": [
+    "Simulated data. Not real company data.",
+    "Incremental outcome = expected outcome with the channel minus without it, over the simulated period (carryover past the last week is not counted).",
+    "Average cost = total spend / incremental outcome. Marginal cost = cost of one more incremental outcome at current spend (from a 1% spend increase).",
+    "true_ec is in Meridian's units: adstocked weekly impressions per person divided by the channel's median weekly impressions per person."
+  ],
+  "totals": {
+    "expected_outcome": 69818.6,
+    "media_driven_outcome": 15813.2,
+    "media_share_of_outcome": 0.2265,
+    "kpi_per_person_sd": 1.2471195670266104e-05
+  },
+  "channels": {
+    "paid_search": {
+      "label": "Paid search",
+      "true_decay": 0.1,
+      "true_ec": 0.5,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 1.2697701521877353e-05,
+      "effect_in_meridian_kpi_scale": 1.018162320406157,
+      "median_weekly_impressions_per_person": 0.2788851457038233,
+      "total_spend": 11099999.89,
+      "annual_spend": 3699999.96,
+      "incremental_outcome": 7928.6,
+      "average_cost_per_incremental_outcome": 1400.0,
+      "marginal_cost_per_incremental_outcome": 4312.95,
+      "share_of_total_outcome": 0.1136,
+      "share_of_media_outcome": 0.5014
+    },
+    "paid_social": {
+      "label": "Paid social",
+      "true_decay": 0.2,
+      "true_ec": 1.0,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 6.515299905884611e-06,
+      "effect_in_meridian_kpi_scale": 0.522427847188576,
+      "median_weekly_impressions_per_person": 0.7747727150626984,
+      "total_spend": 7500000.07,
+      "annual_spend": 2500000.02,
+      "incremental_outcome": 3125.0,
+      "average_cost_per_incremental_outcome": 2400.0,
+      "marginal_cost_per_incremental_outcome": 5134.45,
+      "share_of_total_outcome": 0.0448,
+      "share_of_media_outcome": 0.1976
+    },
+    "tv": {
+      "label": "TV",
+      "true_decay": 0.5,
+      "true_ec": 2.2,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 2.0086830437421395e-05,
+      "effect_in_meridian_kpi_scale": 1.6106579488053845,
+      "median_weekly_impressions_per_person": 0.41883311151086033,
+      "total_spend": 5399999.97,
+      "annual_spend": 1799999.99,
+      "incremental_outcome": 3375.0,
+      "average_cost_per_incremental_outcome": 1600.0,
+      "marginal_cost_per_incremental_outcome": 2164.18,
+      "share_of_total_outcome": 0.0483,
+      "share_of_media_outcome": 0.2134
+    },
+    "radio": {
+      "label": "Radio",
+      "true_decay": 0.3,
+      "true_ec": 0.9,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 4.752855184929619e-06,
+      "effect_in_meridian_kpi_scale": 0.3811066164458797,
+      "median_weekly_impressions_per_person": 0.5813060038613701,
+      "total_spend": 3600000.06,
+      "annual_spend": 1200000.02,
+      "incremental_outcome": 1384.6,
+      "average_cost_per_incremental_outcome": 2600.0,
+      "marginal_cost_per_incremental_outcome": 4761.45,
+      "share_of_total_outcome": 0.0198,
+      "share_of_media_outcome": 0.0876
+    }
+  }
+}

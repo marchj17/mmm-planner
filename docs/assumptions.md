@@ -28,6 +28,7 @@ All data in this project is simulated. No real company spend or sales data is us
 | Week-to-week spend wobble | Random drift that carries over, with persistence 0.6 | Assumption | Real budgets drift rather than jumping at random each week. 0.6 means about 60% of one week's deviation carries into the next. Sizes per channel are in the channel section. |
 | Start date | Monday, January 2, 2023 | Assumption | The dates are fictional. They only set where seasonal peaks and promotions fall. |
 | Random seed | 20261117 by default; a category can set its own (healthcare: 20261121) | n/a | Makes each dataset reproducible: rerunning the script gives identical data. Separate seeds give each category its own markets. |
+| Monthly seasonality (optional) | A category can give 12 monthly values; the simulator draws a smooth weekly curve through the middle of each month | n/a | Lets a category use a sourced monthly pattern (automotive does). |
 | Non-media factors | Each is one of four shapes: the same weeks in every market, short random windows by market, a lasting change from an opening week, or a yearly wave that varies by season and market. Each raises or lowers baseline demand by its `effect` when at 1.0. | Assumption | Covers promotions, competitor events and illness-type demand swings. The shapes and sizes are invented. |
 | Spending that follows a factor | A channel's `driver_spend_boost` raises its spend when the category's `spend_driver` factor is high | Assumption | Advertisers often spend more when demand is up. Spend and demand then move together, which is a realistic trap for the model. |
 
@@ -199,6 +200,76 @@ late. They are not findings about health systems.
 TV $200 / $293, out-of-home $250 / $617, paid search $80 / $245, paid social $150 / $278.
 Media drives about 23% of appointment requests. Full values are in
 `data/healthcare/ground_truth.json`.
+
+---
+
+## Automotive: Ostrawick Auto Group (regional dealer group)
+
+**Brand name check (2026-11-24):** web searches for "Ostrawick" with auto, motors, dealership
+and company found no business by that name. Rejected candidates: "Trenmore" (close to the real
+Trenton Motor Group), "Corvallen" (reads as Corvallis, Oregon) and "Velderwood" (close to the
+real Elderwood Motors). Ostrawick Auto Group is invented and is not meant to resemble any real
+dealer group.
+
+**Outcome:** new vehicles sold per week, by market (John's choice over test-drive bookings).
+
+**Departure from the brief's draft:** the draft says "heavy TV and radio." NADA's 2025 data
+[N1] shows franchised dealerships put about 17% of their advertising into TV (10.5%) and radio
+(6.9%), and most of it into search, listing sites, SEO and social. The channel mix here follows
+NADA's data.
+
+### Markets and baseline demand
+
+| Parameter | Value | Label | Rationale |
+|---|---|---|---|
+| Total population, market spread | 6,000,000 across 10 markets; lognormal sd 0.6 | Assumption | Same footprint as the other categories. |
+| Baseline sales | 6.0 new vehicles per 100,000 people per week | Assumption | About 360 a week with no media. For scale: NADA reports 16,990 franchised dealers sold 16.2 million light vehicles in 2025 [N1]. |
+| Market baseline differences, growth | lognormal sd 0.15; +1% a year | Assumption | As for the other categories; slower growth. |
+| Monthly seasonality | Jan 0.80, Feb 0.91, Mar 1.10, Apr 0.99, May 1.08, Jun 1.04, Jul 0.99, Aug 1.06, Sep 0.98, Oct 0.95, Nov 0.98, Dec 1.12 (share of the year's average month), smoothed week by week | Sourced [B1] | U.S. total vehicle sales, not seasonally adjusted, averaged over 2016–2019 and 2023–2024 (2020–2022 skipped: pandemic and chip shortage). National, not regional, and partly reflects holiday events and incentives, which this simulation also adds separately (below), so peaks are somewhat exaggerated. |
+| Random noise | sd = 12% of expected sales | Assumption | Higher than the other categories because weekly counts are small (median 30 vehicles per market-week, 14 in the smallest market). Real small-count noise could be larger still. |
+
+### Non-media factors
+
+| Parameter | Value | Label | Rationale |
+|---|---|---|---|
+| Dealer sales events: timing | 2-week events at Presidents' Day, Memorial Day, the Fourth of July, Labor Day, Black Friday and year-end | Sourced [D1], [X1] | Edmunds names Presidents' Day, Memorial Day, the Fourth of July and Labor Day as busy showroom holidays, and both sources point to Black Friday and year-end. Exact weeks and lengths are assumptions. |
+| Dealer sales events: effect | +12% to baseline sales | Assumption | Invented size. |
+| TV and radio heavy-up during events | Spend x1.8 (search x1.2, social x1.3) | Assumption | Dealers concentrate broadcast around events. This ties broadcast spend to a demand spike, the confounding trap for this category. |
+| Manufacturer incentives: timing | The last 4 weeks of each quarter | Sourced [X1] for quarter-end timing | Experian notes an advantage "at the end of March, June, September and December." Treating them as automaker incentive windows is an assumption. |
+| Manufacturer incentives: effect | +8% to baseline sales | Assumption | Invented size. Outside the dealer's control. |
+
+### Channels
+
+| Channel | Annual spend | Cost per 1,000 impressions | Spend pattern | Label |
+|---|---|---|---|---|
+| Paid search | $3.7M | $40 | Follows seasonal demand; x1.2 during events | Split sourced [N1]; total and pattern assumptions |
+| Paid social | $2.5M | $9 | Always on; x1.3 during events | Split sourced [N1] |
+| TV | $1.8M | $25 | Flights about 4 weeks on, 4 off; x1.8 during events | Split sourced [N1] |
+| Radio | $1.2M | $12 | Flights about 3 weeks on, 3 off; x1.8 during events | Split sourced [N1]; CPM an assumption |
+
+- **Split:** NADA's 2025 average dealership spent $123,698 on search engine marketing,
+  $83,247 on social, $61,556 on TV and $40,451 on radio [N1]: 40% / 27% / 20% / 13% of those
+  four. The budgets above follow that split.
+- **Total:** $9.2M a year, about $390 per vehicle sold. As a check: NADA's $739 of advertising
+  per new vehicle sold in 2025 [N1], times these four channels' 52.7% share of dealer ad
+  budgets, is about $389. The rest of a dealer's budget (listing sites, SEO, direct mail,
+  newspaper) isn't modeled.
+
+### True channel effects
+
+| Channel | Weekly carryover (decay) | Decay label | Saturation point (`true_ec`) | True average cost per vehicle |
+|---|---|---|---|---|
+| Paid search | 0.10 | Within sourced range [R1] | 0.5 | $1,400 |
+| Paid social | 0.20 | Within sourced range [R1] | 1.0 | $2,400 |
+| TV | 0.50 | Within sourced range [R1] | 2.2 | $1,600 |
+| Radio | 0.30 | Within sourced range [R1] | 0.9 | $2,600 |
+
+Saturation points and costs are **assumptions**, not findings about dealers.
+
+**Resulting numbers (from the simulation, not inputs):** average / marginal cost per vehicle:
+search $1,400 / $4,313, social $2,400 / $5,134, TV $1,600 / $2,164, radio $2,600 / $4,761.
+Media drives about 23% of vehicles sold. As with the bank, search is cheapest on average and TV
+is cheapest at the margin. Full values are in `data/automotive/ground_truth.json`.
 
 ---
 
@@ -474,6 +545,21 @@ draws. It never fits a model.
   P_SD x total KPI / sqrt(sum of squared channel spend)) and `meridian/constants.py`
   (`P_MEAN = 0.4`, `P_SD = 0.2`). A custom `roi_m` prior replaces this default.
   https://github.com/google/meridian/blob/v2.2.0/meridian/model/prior_distribution.py (accessed 2026-11-23)
+- **[N1]** National Automobile Dealers Association, *NADA Data 2025: Annual Financial Profile
+  of America's Franchised New-Car Dealerships* (dealership advertising: $739 per new unit sold
+  in 2025; average per-dealership spend by medium; 16,990 dealers sold 16.2 million light
+  vehicles). https://www.nada.org/media/4695 (accessed 2026-11-24)
+- **[B1]** U.S. Bureau of Economic Analysis, Total Vehicle Sales (TOTALNSA, not seasonally
+  adjusted, monthly), via FRED, Federal Reserve Bank of St. Louis. Monthly indices computed
+  from 2016–2019 and 2023–2024. https://fred.stlouisfed.org/series/TOTALNSA (accessed 2026-11-24)
+- **[X1]** Experian, "When Is the Best Time to Buy a Car?" (Ben Luthi, Jan. 15, 2026): deals
+  around Memorial Day, the Fourth of July, Labor Day, Black Friday and New Year's; an advantage
+  at the end of March, June, September and December.
+  https://www.experian.com/blogs/ask-experian/should-you-buy-car-at-end-of-year/ (accessed 2026-11-24)
+- **[D1]** Edmunds (Ronald Montoya), "The best time to buy a car, according to Edmunds data,"
+  syndicated by Stacker, Nov. 13, 2026: Presidents Day, Memorial Day, Fourth of July and Labor
+  Day showroom traffic; Black Friday; December discounts. (Edmunds' own page blocked automated
+  access.) https://stacker.com/stories/autos-transportation/best-time-buy-car-according-edmunds-data (accessed 2026-11-24)
 - **[C1]** U.S. Centers for Disease Control and Prevention, "Flu Season" (flu activity most
   often peaks December–February, with February the most common peak month; impact varies
   by season). https://www.cdc.gov/flu/about/season.html (page dated 2025-09-26; accessed 2026-11-20)

@@ -94,13 +94,25 @@ def make_markets(cfg, rng):
     return names, population
 
 
-def seasonality(week_of_year, bumps):
-    """1.0 plus a smooth bump around each seasonal peak (wraps around year end)."""
+def seasonality(week_of_year, bumps, monthly_index=None):
+    """1.0 plus a smooth bump around each seasonal peak (wraps around year end).
+
+    If `monthly_index` (12 values, January first) is given, the result is also
+    multiplied by it, read smoothly week by week: straight lines between the
+    middles of the months, wrapping from December to January.
+    """
     season = np.ones(len(week_of_year))
     for bump in bumps:
         distance = np.abs(week_of_year - bump["peak_week"])
         distance = np.minimum(distance, WEEKS_PER_YEAR - distance)
         season += bump["size"] * np.exp(-0.5 * (distance / bump["width"]) ** 2)
+    if monthly_index is not None:
+        index = np.asarray(monthly_index, dtype=float)
+        index = index / index.mean()
+        position = (week_of_year - 0.5) * 12 / WEEKS_PER_YEAR      # 0 to 12, in months
+        centers = np.arange(-1, 13) + 0.5                         # month middles, wrapped
+        values = np.r_[index[-1], index, index[0]]
+        season = season * np.interp(position, centers, values)
     return season
 
 
@@ -254,7 +266,8 @@ def simulate(cfg):
 
     # Demand that would exist with no advertising at all.
     base = cfg["baseline"]
-    season = seasonality(week_of_year, base["seasonal_bumps"])
+    season = seasonality(week_of_year, base.get("seasonal_bumps", []),
+                         base.get("monthly_index"))
     controls = make_controls(cfg, week_of_year, n_geos, n_weeks, rng)
     market_level = rng.lognormal(0.0, base["geo_spread"], n_geos)
 
@@ -451,8 +464,9 @@ def shade_windows(ax, dates, windows):
 
 
 def bands_note(windows):
+    """Second title line explaining the gray bands (empty if there are none)."""
     labels = [label.lower() for label, _ in windows]
-    return f" (gray bands = {' and '.join(labels)} weeks)" if labels else ""
+    return f"\nGray bands = {' or '.join(labels)} weeks" if labels else ""
 
 
 def chart_spend(sim, cfg, out_dir):

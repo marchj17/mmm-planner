@@ -226,12 +226,101 @@ categories:
         true_cost_per_outcome: 150
 
   automotive:
-    status: draft
+    status: active
     label: "Automotive"
+    brand: "Ostrawick Auto Group"      # fictional; name check in docs/assumptions.md
     brand_type: "Regional dealer group"
-    outcome: "test_drive_bookings"
-    draft_channels: [tv, radio, paid_search, paid_social, online_video]
-    notes: "Heavy TV and radio; sales-event spikes; model-year timing."
+    outcome: "vehicles_sold"           # new vehicles sold (John's choice over test drives)
+    outcome_label: "Vehicles sold"
+    outcome_unit: "vehicle"
+    random_seed: 20261124
+
+    geos:
+      total_population: 6000000
+      size_spread: 0.6
+
+    baseline:
+      weekly_rate_per_100k: 6.0        # new vehicles per 100k people per week, no media
+      geo_spread: 0.15
+      trend_per_year: 0.01
+      # U.S. new-vehicle sales by month, as a share of the year's average
+      # (BEA via FRED TOTALNSA; 2016-2019 and 2023-2024). See docs/assumptions.md.
+      monthly_index: [0.80, 0.91, 1.10, 0.99, 1.08, 1.04, 0.99, 1.06, 0.98, 0.95, 0.98, 1.12]
+      seasonal_bumps: []
+      noise_cv: 0.12                   # weekly counts are small, so noise is higher
+
+    controls:
+      sales_events:                    # the dealer group's own holiday sales events
+        type: national_windows
+        label: "Dealer sales event"
+        windows:                       # week of year
+          - {start_week: 7, length: 2}   # Presidents' Day
+          - {start_week: 21, length: 2}  # Memorial Day
+          - {start_week: 26, length: 2}  # Fourth of July
+          - {start_week: 35, length: 2}  # Labor Day
+          - {start_week: 47, length: 2}  # Black Friday
+          - {start_week: 51, length: 2}  # year-end
+        effect: 0.12                   # +12% to baseline sales during an event
+      manufacturer_incentive:          # automaker-funded deals, outside the dealer's control
+        type: national_windows
+        label: "Manufacturer incentive"
+        windows:                       # the last 4 weeks of each quarter
+          - {start_week: 10, length: 4}
+          - {start_week: 23, length: 4}
+          - {start_week: 36, length: 4}
+          - {start_week: 49, length: 4}
+        effect: 0.08
+    spend_driver: sales_events         # TV and radio surge during sales events
+
+    channels:                          # budget split follows NADA 2025 dealer ad spend shares
+      paid_search:
+        label: "Paid search"
+        annual_spend: 3700000
+        cpm: 40
+        pattern: demand_following
+        geo_spread: 0.30
+        weekly_noise: 0.15
+        driver_spend_boost: 1.20
+        true_decay: 0.10
+        true_ec: 0.5
+        true_cost_per_outcome: 1400
+      paid_social:
+        label: "Paid social"
+        annual_spend: 2500000
+        cpm: 9
+        pattern: always_on
+        geo_spread: 0.30
+        weekly_noise: 0.25
+        driver_spend_boost: 1.30
+        true_decay: 0.20
+        true_ec: 1.0
+        true_cost_per_outcome: 2400
+      tv:
+        label: "TV"
+        annual_spend: 1800000
+        cpm: 25
+        pattern: flighted
+        flight_on_weeks: 4
+        flight_off_weeks: 4
+        geo_spread: 0.35
+        weekly_noise: 0.20
+        driver_spend_boost: 1.80       # heavy-up during sales events
+        true_decay: 0.50
+        true_ec: 2.2
+        true_cost_per_outcome: 1600
+      radio:
+        label: "Radio"
+        annual_spend: 1200000
+        cpm: 12
+        pattern: flighted
+        flight_on_weeks: 3
+        flight_off_weeks: 3
+        geo_spread: 0.35
+        weekly_noise: 0.20
+        driver_spend_boost: 1.80
+        true_decay: 0.30
+        true_ec: 0.9
+        true_cost_per_outcome: 2600
 
   car_insurance:
     status: draft
