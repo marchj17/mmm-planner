@@ -75,6 +75,11 @@ cat = load(key)
 st.markdown(f"**{cat.brand}** · outcome: **{cat.outcome_label.lower()}** per year")
 U = cat.outcome_unit          # e.g. "account"
 US = f"{U}s"                  # e.g. "accounts"
+for test in cat.lift_tests:
+    st.caption(f"**{cat.channel_labels[test['channel']]} is calibrated with an experiment.** "
+               f"A simulated geo holdout test ({test['test_start']} to {test['test_end']}) "
+               f"measured about ${1 / test['measured_roi']:,.0f} per {U}, and the model "
+               "used it as its starting belief for that channel.")
 
 # ---------------------------------------------------------------------------
 # Sidebar: the plan
@@ -233,7 +238,10 @@ for ch in cat.channels:
                  alt.Tooltip("high:Q", title="to", format=",.0f")]
     chart_layers = [
         alt.Chart(bands).mark_area(color=BAND).encode(
-            x=x, y=alt.Y("low:Q", title=f"Extra {US} / year"), y2="high:Q"),
+            # Long outcome names don't fit beside a small chart; the caption
+            # above already names the unit.
+            x=x, y=alt.Y("low:Q", title=f"Extra {US} / year" if len(US) <= 12
+                         else "Extra per year"), y2="high:Q"),
         alt.Chart(bands).mark_line(color=BLUE, strokeWidth=2).encode(
             x=x, y="median:Q", tooltip=curve_tip),
     ]

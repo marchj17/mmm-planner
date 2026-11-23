@@ -128,6 +128,7 @@ categories:
     outcome: "appointment_requests"
     outcome_label: "Appointment requests"
     outcome_unit: "appointment request"
+    planner_model: aks_calibrated_long # paid search calibrated with a simulated lift test
     random_seed: 20261121              # its own seed, so its markets differ from the bank's
 
     geos:

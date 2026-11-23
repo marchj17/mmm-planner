@@ -396,6 +396,22 @@ case-study chapter, with no further attempts. The purpose is to test whether the
 just slow (more steps fix it) or the experiment and the data genuinely conflict (they won't),
 without tuning the model until it passes.
 
+**Outcome (2026-11-24): it passed, so healthcare is in the planner** with
+`planner_model: aks_calibrated_long`. The long run (31.6 minutes) converged:
+worst R-hat 1.020, effective sample size above 500 for every parameter group, 0.21% divergent
+draws, Meridian's checks all pass. So the chains had been slow, not stuck between two answers.
+Its media estimates match the 2,500-step run almost exactly, which shows that run's baseline
+problems weren't distorting them.
+
+Validation of the long run (`models/healthcare/aks_calibrated_long/validation/`): 15 of 16
+true values inside the 90% intervals, and media's share of requests too (18.3% vs. a true
+22.7%). The one miss is paid search's average cost: $173 per request vs. a true $80 (interval
+$90–355), down from $249 uncalibrated. The model still ranks search third for the next dollar
+(true: first) and correctly ranks out-of-home last. That is a similar level of accuracy to the
+bank's main model, which also gets the ranking wrong. The planner shows a note that paid search
+is calibrated with an experiment, and its "Compare with the truth" switch shows the remaining
+gap.
+
 ---
 
 ## Scenario planner (Phase 4)

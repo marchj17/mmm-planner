@@ -46,6 +46,7 @@ class Category:
     true_curves: dict         # key -> array (n_grid,): true extra outcomes per year
     model_dir: Path
     fit_info: dict            # settings and date of the model fit
+    lift_tests: list          # experiments that calibrated this fit (empty if none)
 
     @property
     def max_multiplier(self):
@@ -104,8 +105,17 @@ def load_category(key, path=CONFIG_PATH):
         channel_labels={ch: c["channels"][ch]["label"] for ch in channels},
         current_spend=current_spend, grid=grid, draws=draws, true_curves=true_curves,
         model_dir=model_dir,
-        fit_info=json.loads((model_dir / "fit_info.json").read_text()),
+        fit_info=(fit_info := json.loads((model_dir / "fit_info.json").read_text())),
+        lift_tests=_lift_tests(key, fit_info),
     )
+
+
+def _lift_tests(key, fit_info):
+    """The lift tests behind a calibrated fit, read from data/<category>/lift_tests.json."""
+    path = PROJECT_ROOT / "data" / key / "lift_tests.json"
+    if not fit_info.get("priors", "").startswith("Calibrated") or not path.exists():
+        return []
+    return json.loads(path.read_text())["tests"]
 
 
 def _match(grid, index):
