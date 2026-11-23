@@ -1,0 +1,15 @@
+{
+  "category": "Healthcare (Halderin Health)",
+  "mode": "full fit",
+  "fitted": "2026-11-23 18:39 UTC",
+  "meridian version": "2.2.0",
+  "sampling": "10 chains; adapt 1000, burn-in 500, keep 1000; 500 prior draws; seed 20261118",
+  "sampler target acceptance": 0.85,
+  "sampling minutes": 12.0,
+  "cpu cores": 2,
+  "baseline": "automatic knot selection",
+  "baseline knots": "47, at weeks starting 2023-01-02, 2023-01-16, 2023-01-23, 2023-02-27, 2023-03-27, 2023-05-01, 2023-05-08, 2023-05-29, 2023-07-24, 2023-08-07, 2023-10-02, 2023-11-13, 2023-11-20, 2023-12-18, 2023-12-25, 2024-01-01, 2024-01-29, 2024-02-12, 2024-04-01, 2024-07-22, 2024-08-12, 2024-08-19, 2024-09-16, 2024-11-11, 2024-11-18, 2024-12-16, 2024-12-23, 2025-01-06, 2025-02-17, 2025-03-10, 2025-03-17, 2025-03-31, 2025-04-21, 2025-05-12, 2025-05-26, 2025-07-07, 2025-08-04, 2025-08-25, 2025-09-22, 2025-09-29, 2025-10-06, 2025-10-27, 2025-11-10, 2025-11-17, 2025-11-24, 2025-12-08, 2025-12-22",
+  "controls used": "respiratory_illness, competitor_clinic",
+  "controls left out": "none",
+  "priors": "Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)"
+}
