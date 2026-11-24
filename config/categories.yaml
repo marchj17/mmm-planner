@@ -233,6 +233,7 @@ categories:
     outcome: "vehicles_sold"           # new vehicles sold (John's choice over test drives)
     outcome_label: "Vehicles sold"
     outcome_unit: "vehicle"
+    planner_model: aks_long            # automatic knots, sampled twice as long
     random_seed: 20261124
 
     geos:

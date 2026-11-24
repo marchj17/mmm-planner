@@ -1,0 +1,42 @@
+Validation: Automotive (Ostrawick Auto Group)
+Fit: models/automotive/aks
+Estimates are posterior medians; intervals are 90% credible intervals.
+
+True value inside the model's 90% interval:
+  Average cost per vehicle: 4 of 4 (missed: none)
+  Marginal cost per vehicle: 4 of 4 (missed: none)
+  Carryover (weekly decay): 4 of 4 (missed: none)
+  Saturation point: 4 of 4 (missed: none)
+  Media share of vehicles: estimate 19.8% (90%: 13.6-28.0%), true 22.7% -> inside
+
+Interval barely narrower than the prior's (at least 80% as wide), so the data pinned it down only loosely:
+  Paid search, carryover (weekly decay): 92% of prior width
+  Paid search, saturation point: 104% of prior width
+  Paid social, carryover (weekly decay): 90% of prior width
+  Paid social, saturation point: 99% of prior width
+  TV, saturation point: 91% of prior width
+  Radio, carryover (weekly decay): 83% of prior width
+  Radio, saturation point: 95% of prior width
+
+Cheapest next dollar (marginal cost per vehicle, lowest first):
+  True  TV $2,164, Paid search $4,313, Radio $4,761, Paid social $5,134
+  Model TV $2,160, Paid social $4,584, Paid search $4,804, Radio $5,557
+
+Every estimate:
+      label          measure    truth  estimate    ci_lo     ci_hi  inside_90pct
+Paid search         avg_cost 1,400.00  2,287.64 1,187.58  5,747.62          True
+Paid search    marginal_cost 4,312.95  4,804.10 2,509.53 14,084.79          True
+Paid search            decay     0.10      0.32     0.03      0.87          True
+Paid search saturation_point     0.50      1.08     0.31      2.25          True
+Paid social         avg_cost 2,400.00  2,039.07   980.65  5,718.53          True
+Paid social    marginal_cost 5,134.45  4,583.89 1,941.30 15,653.78          True
+Paid social            decay     0.20      0.76     0.15      0.98          True
+Paid social saturation_point     1.00      1.14     0.28      2.35          True
+         TV         avg_cost 1,600.00  1,472.79 1,088.08  1,995.09          True
+         TV    marginal_cost 2,164.18  2,160.28 1,568.12  3,068.55          True
+         TV            decay     0.50      0.53     0.40      0.65          True
+         TV saturation_point     2.20      1.63     0.85      2.66          True
+      Radio         avg_cost 2,600.00  3,032.52 1,385.35  6,434.30          True
+      Radio    marginal_cost 4,761.45  5,557.44 2,615.16 14,483.93          True
+      Radio            decay     0.30      0.48     0.08      0.84          True
+      Radio saturation_point     0.90      0.92     0.20      2.10          True

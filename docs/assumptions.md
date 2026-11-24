@@ -485,6 +485,37 @@ gap.
 
 ---
 
+## Automotive model (Phase 5)
+
+Fit with Meridian 2.2.0 defaults and automatic knot selection (57 knots), with both non-media
+factors as controls. No lift test.
+
+| | Short run (`models/automotive/aks/`) | Long run (`models/automotive/aks_long/`) |
+|---|---|---|
+| Sampling | 10 chains x 2,500 steps, 10.8 min | 10 chains x 5,000 steps (`--long`) |
+| Worst R-hat | 1.07 | 1.016 |
+| Lowest effective sample size | 56 | 704 |
+| Divergent draws | 3.8% | 1.4% |
+| Meridian's checks | Pass | Pass |
+
+The short run passed Meridian's check, but its effective sample sizes were far below 400. So
+it got the same longer run healthcare needed, to hold every planner model to the same
+standard. The estimates moved by about 3% or less between the two runs.
+
+**Validation (long run, `models/automotive/aks_long/validation/`): good.** All 16 true values
+(4 measures x 4 channels) are inside the 90% intervals, and so is media's share of vehicles
+sold (19.6% vs. a true 22.7%). It is the first category where the model picks the right
+cheapest place for the next dollar: TV at $2,151 per vehicle vs. a true $2,164.
+
+Limits: the intervals are wide (paid search's average cost: $1,194–5,620 vs. a true $1,400),
+and most saturation and carryover estimates are about as wide as their priors. Small weekly
+counts and higher noise mean the data says less. TV is the best-pinned channel because its
+on-off flights create clear variation.
+
+**Decision:** automotive is in the scenario planner with `planner_model: aks_long`.
+
+---
+
 ## Scenario planner (Phase 4)
 
 The planner (`app/planner.py`, math in `app/scenario.py`) reads the main model's exported
