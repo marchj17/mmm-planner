@@ -86,9 +86,20 @@ def media_response(impressions, population, median_per_person, decay, ec, slope,
 # ---------------------------------------------------------------------------
 
 def make_markets(cfg, rng):
-    """Fictional markets with different population sizes, largest first."""
+    """Fictional markets with different population sizes, largest first.
+
+    Sizes are random (lognormal with `size_spread`) unless the category gives
+    fixed `shares`, one per market (e.g., to mimic one dominant market and a
+    tail of small ones).
+    """
     n = cfg["n_geos"]
-    raw = np.sort(rng.lognormal(0.0, cfg["geos"]["size_spread"], n))[::-1]
+    if "shares" in cfg["geos"]:
+        shares = np.sort(np.asarray(cfg["geos"]["shares"], dtype=float))[::-1]
+        if len(shares) != n:
+            raise SystemExit(f"geos.shares has {len(shares)} values but n_geos is {n}.")
+        raw = shares
+    else:
+        raw = np.sort(rng.lognormal(0.0, cfg["geos"]["size_spread"], n))[::-1]
     population = np.round(cfg["geos"]["total_population"] * raw / raw.sum()).astype(int)
     names = [f"market_{i + 1:02d}" for i in range(n)]
     return names, population

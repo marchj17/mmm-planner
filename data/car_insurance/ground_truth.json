@@ -1,0 +1,87 @@
+{
+  "category": "car_insurance",
+  "brand": "Brindlecrest Insurance",
+  "outcome": "online_quotes_started",
+  "random_seed": 20261125,
+  "n_weeks": 156,
+  "n_geos": 10,
+  "max_lag": 8,
+  "notes": [
+    "Simulated data. Not real company data.",
+    "Incremental outcome = expected outcome with the channel minus without it, over the simulated period (carryover past the last week is not counted).",
+    "Average cost = total spend / incremental outcome. Marginal cost = cost of one more incremental outcome at current spend (from a 1% spend increase).",
+    "true_ec is in Meridian's units: adstocked weekly impressions per person divided by the channel's median weekly impressions per person."
+  ],
+  "totals": {
+    "expected_outcome": 817804.0,
+    "media_driven_outcome": 195147.8,
+    "media_share_of_outcome": 0.2386,
+    "kpi_per_person_sd": 0.00011582272708523291
+  },
+  "channels": {
+    "tv": {
+      "label": "TV",
+      "true_decay": 0.55,
+      "true_ec": 1.8,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.0002800193201743274,
+      "effect_in_meridian_kpi_scale": 2.417654351794563,
+      "median_weekly_impressions_per_person": 0.541159885620915,
+      "total_spend": 8999999.84,
+      "annual_spend": 2999999.95,
+      "incremental_outcome": 69230.8,
+      "average_cost_per_incremental_outcome": 130.0,
+      "marginal_cost_per_incremental_outcome": 190.05,
+      "share_of_total_outcome": 0.0847,
+      "share_of_media_outcome": 0.3548
+    },
+    "paid_search": {
+      "label": "Paid search",
+      "true_decay": 0.1,
+      "true_ec": 0.6,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.00016188645167237284,
+      "effect_in_meridian_kpi_scale": 1.3977088585838775,
+      "median_weekly_impressions_per_person": 0.21600277777777777,
+      "total_spend": 8400000.0,
+      "annual_spend": 2800000.0,
+      "incremental_outcome": 93333.3,
+      "average_cost_per_incremental_outcome": 90.0,
+      "marginal_cost_per_incremental_outcome": 241.65,
+      "share_of_total_outcome": 0.1141,
+      "share_of_media_outcome": 0.4783
+    },
+    "paid_social": {
+      "label": "Paid social",
+      "true_decay": 0.2,
+      "true_ec": 1.1,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 4.24264800182438e-05,
+      "effect_in_meridian_kpi_scale": 0.3663053105891949,
+      "median_weekly_impressions_per_person": 0.4050138888888889,
+      "total_spend": 3600000.22,
+      "annual_spend": 1200000.07,
+      "incremental_outcome": 18947.4,
+      "average_cost_per_incremental_outcome": 190.0,
+      "marginal_cost_per_incremental_outcome": 373.42,
+      "share_of_total_outcome": 0.0232,
+      "share_of_media_outcome": 0.0971
+    },
+    "online_video": {
+      "label": "Online video",
+      "true_decay": 0.3,
+      "true_ec": 0.9,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 5.3311968562600937e-05,
+      "effect_in_meridian_kpi_scale": 0.46028935688389666,
+      "median_weekly_impressions_per_person": 0.32445,
+      "total_spend": 3000000.01,
+      "annual_spend": 1000000.0,
+      "incremental_outcome": 13636.4,
+      "average_cost_per_incremental_outcome": 220.0,
+      "marginal_cost_per_incremental_outcome": 419.97,
+      "share_of_total_outcome": 0.0167,
+      "share_of_media_outcome": 0.0699
+    }
+  }
+}

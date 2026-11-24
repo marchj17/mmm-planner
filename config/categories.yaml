@@ -324,12 +324,98 @@ categories:
         true_cost_per_outcome: 2600
 
   car_insurance:
-    status: draft
+    status: active
     label: "Car insurance"
+    brand: "Brindlecrest Insurance"    # fictional; name check in docs/assumptions.md
     brand_type: "Regional auto insurer"
     outcome: "online_quotes_started"
-    draft_channels: [tv, paid_search, paid_social, online_video]
-    notes: "Heavy TV and search; quote volume tied to price competition."
+    outcome_label: "Online quotes started"
+    outcome_unit: "quote"
+    random_seed: 20261125
+
+    geos:                              # a simulated state's 10 TV markets (fictional)
+      total_population: 6000000
+      # One dominant market, two mid-size, a tail of small ones (an assumption
+      # shaped like a state's market mix, not any real state's numbers).
+      shares: [0.34, 0.18, 0.14, 0.08, 0.06, 0.05, 0.05, 0.04, 0.03, 0.03]
+
+    baseline:
+      weekly_rate_per_100k: 60         # online quotes started per 100k people per week, no media
+      geo_spread: 0.15
+      trend_per_year: 0.02
+      # New-car purchases send people shopping for insurance, so the shape
+      # follows U.S. new-vehicle sales (BEA via FRED, as for automotive) at
+      # 40% of its swing; most quotes come from renewals and rate shopping.
+      monthly_index: [0.920, 0.964, 1.040, 0.996, 1.032, 1.016, 0.996, 1.024, 0.992, 0.980, 0.992, 1.048]
+      seasonal_bumps: []
+      noise_cv: 0.08
+
+    controls:
+      own_promotion:                   # the insurer's own discount promotion, every market
+        type: national_windows
+        label: "Discount promotion"
+        windows:                       # week of year: new year, spring, fall
+          - {start_week: 2, length: 4}
+          - {start_week: 14, length: 4}
+          - {start_week: 37, length: 4}
+        effect: 0.10                   # +10% to baseline quotes while it runs
+      competitor_rate_increase:        # a rival raises rates in some markets; its customers shop
+        type: market_windows
+        label: "Competitor rate increase"
+        windows_per_year: 1
+        length: 12                     # weeks of extra shopping as renewals hit
+        effect: 0.12
+    spend_driver: own_promotion        # TV and search surge during promotions
+
+    channels:
+      tv:
+        label: "TV"
+        annual_spend: 3000000
+        cpm: 25
+        pattern: flighted
+        flight_on_weeks: 5
+        flight_off_weeks: 3
+        geo_spread: 0.35
+        weekly_noise: 0.20
+        driver_spend_boost: 1.60
+        true_decay: 0.55
+        true_ec: 1.8
+        true_cost_per_outcome: 130
+      paid_search:
+        label: "Paid search"
+        annual_spend: 2800000
+        cpm: 40
+        pattern: demand_following
+        geo_spread: 0.30
+        weekly_noise: 0.15
+        driver_spend_boost: 1.40
+        true_decay: 0.10
+        true_ec: 0.6
+        true_cost_per_outcome: 90
+      paid_social:
+        label: "Paid social"
+        annual_spend: 1200000
+        cpm: 9
+        pattern: always_on
+        geo_spread: 0.30
+        weekly_noise: 0.25
+        driver_spend_boost: 1.30
+        true_decay: 0.20
+        true_ec: 1.1
+        true_cost_per_outcome: 190
+      online_video:
+        label: "Online video"
+        annual_spend: 1000000
+        cpm: 20
+        pattern: flighted
+        flight_on_weeks: 6
+        flight_off_weeks: 6
+        geo_spread: 0.30
+        weekly_noise: 0.20
+        driver_spend_boost: 1.20
+        true_decay: 0.30
+        true_ec: 0.9
+        true_cost_per_outcome: 220
 
   quick_service_restaurants:
     status: draft

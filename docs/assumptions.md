@@ -28,6 +28,7 @@ All data in this project is simulated. No real company spend or sales data is us
 | Week-to-week spend wobble | Random drift that carries over, with persistence 0.6 | Assumption | Real budgets drift rather than jumping at random each week. 0.6 means about 60% of one week's deviation carries into the next. Sizes per channel are in the channel section. |
 | Start date | Monday, January 2, 2023 | Assumption | The dates are fictional. They only set where seasonal peaks and promotions fall. |
 | Random seed | 20261117 by default; a category can set its own (healthcare: 20261121) | n/a | Makes each dataset reproducible: rerunning the script gives identical data. Separate seeds give each category its own markets. |
+| Fixed market sizes (optional) | A category can give each market's share of the population instead of random sizes | n/a | Lets car insurance mimic one state's market mix. |
 | Monthly seasonality (optional) | A category can give 12 monthly values; the simulator draws a smooth weekly curve through the middle of each month | n/a | Lets a category use a sourced monthly pattern (automotive does). |
 | Non-media factors | Each is one of four shapes: the same weeks in every market, short random windows by market, a lasting change from an opening week, or a yearly wave that varies by season and market. Each raises or lowers baseline demand by its `effect` when at 1.0. | Assumption | Covers promotions, competitor events and illness-type demand swings. The shapes and sizes are invented. |
 | Spending that follows a factor | A channel's `driver_spend_boost` raises its spend when the category's `spend_driver` factor is high | Assumption | Advertisers often spend more when demand is up. Spend and demand then move together, which is a realistic trap for the model. |
@@ -270,6 +271,74 @@ Saturation points and costs are **assumptions**, not findings about dealers.
 search $1,400 / $4,313, social $2,400 / $5,134, TV $1,600 / $2,164, radio $2,600 / $4,761.
 Media drives about 23% of vehicles sold. As with the bank, search is cheapest on average and TV
 is cheapest at the margin. Full values are in `data/automotive/ground_truth.json`.
+
+---
+
+## Car insurance: Brindlecrest Insurance (regional auto insurer)
+
+**Brand name check (2026-11-24):** web searches for "Brindlecrest" with insurance, mutual and
+company found no business by that name (the nearest, BrickStreet Mutual, is not a close
+match). Brindlecrest Insurance is invented and is not meant to resemble any real insurer.
+
+**Outcome:** online quotes started per week, by market.
+
+**A simulated state's markets.** The 10 markets stand in for one state's TV markets, because
+auto insurers price and file rates state by state [T1], [NC1]. They are **fictional**: their
+sizes are invented to look like a state's market mix (one dominant market, two mid-size, a
+tail of small ones), not taken from any real state. The case study must say so. (Real Census
+figures for Virginia were considered and set aside: TV-market (DMA) populations depend on
+Nielsen's licensed county lists, and real place names next to simulated numbers invite
+misreading.)
+
+### Markets and baseline demand
+
+| Parameter | Value | Label | Rationale |
+|---|---|---|---|
+| Market sizes | 6,000,000 people; shares 34%, 18%, 14%, 8%, 6%, 5%, 5%, 4%, 3%, 3% (largest about 11x the smallest) | Assumption | Shaped like a state with one large metro TV market. Not a real state. |
+| Baseline quotes | 60 online quotes started per 100,000 people per week | Assumption | About 3,600 a week with no media. |
+| Market differences, growth | lognormal sd 0.15; +2% a year | Assumption | As for the other categories. |
+| Seasonality | The shape of U.S. new-vehicle sales by month [B1], at 40% of its swing (Jan 0.92 ... Mar 1.04 ... Dec 1.05) | Shape sourced [B1]; the 40% scaling is an assumption | Buying a car sends people shopping for insurance, but most quotes come from renewals and rate shopping, so the swing is muted. |
+| Random noise | sd = 8% of expected quotes | Assumption | As for the bank. |
+
+### Non-media factors
+
+| Parameter | Value | Label | Rationale |
+|---|---|---|---|
+| Competitor rate increase | A rival raises rates in some markets: one 12-week window per market per year, at random times | Assumption for timing and length; the link is sourced [I1] | J.D. Power's 2025 shopping study, as reported: "When consumers hear rates are changing, they start shopping," and record rate increases "put record numbers of customers into the market shopping for lower-priced policies." |
+| Competitor rate increase: effect | +12% to baseline quotes while it lasts | Assumption | Invented size. Varies by market, like healthcare's competitor clinics. |
+| Discount promotion | Brindlecrest's own promotion in every market: 4 weeks at the new year, in spring and in the fall | Assumption | Timing invented. |
+| Discount promotion: effect | +10% to baseline quotes | Assumption | Invented size. |
+| Spend rises during promotions | TV x1.6, search x1.4, social x1.3, online video x1.2 | Assumption | The confounding trap for this category, like the bank's sign-up bonus. |
+
+### Channels
+
+The brief's draft for car insurance is heavy TV and search. **The mix and budgets are
+assumptions, not a sourced insurer media plan.**
+
+| Channel | Annual spend | Cost per 1,000 impressions | Spend pattern | Label |
+|---|---|---|---|---|
+| TV | $3.0M | $25 | Flights about 5 weeks on, 3 off; x1.6 during promotions | Assumption |
+| Paid search | $2.8M | $40 | Follows seasonal demand; x1.4 during promotions | Assumption |
+| Paid social | $1.2M | $9 | Always on; x1.3 during promotions | Assumption |
+| Online video | $1.0M | $20 | Flights about 6 on, 6 off; x1.2 during promotions | Assumption |
+
+### True channel effects
+
+| Channel | Weekly carryover (decay) | Decay label | Saturation point (`true_ec`) | True average cost per quote |
+|---|---|---|---|---|
+| TV | 0.55 | Within sourced range [R1] | 1.8 | $130 |
+| Paid search | 0.10 | Within sourced range [R1] | 0.6 | $90 |
+| Paid social | 0.20 | Within sourced range [R1] | 1.1 | $190 |
+| Online video | 0.30 | Within sourced range [R1] | 0.9 | $220 |
+
+Saturation points and costs are **assumptions**, not findings about insurers. They produce the
+same pattern as the bank and the dealer group (search cheapest on average, TV cheapest at the
+margin), because search is set to saturate early and TV late. That is a modeling choice, not
+evidence that the pattern holds across industries.
+
+**Resulting numbers (from the simulation, not inputs):** average / marginal cost per quote: TV
+$130 / $190, paid search $90 / $242, paid social $190 / $373, online video $220 / $420. Media
+drives about 24% of quotes. Full values are in `data/car_insurance/ground_truth.json`.
 
 ---
 
@@ -591,6 +660,18 @@ draws. It never fits a model.
   syndicated by Stacker, Nov. 13, 2026: Presidents Day, Memorial Day, Fourth of July and Labor
   Day showroom traffic; Black Friday; December discounts. (Edmunds' own page blocked automated
   access.) https://stacker.com/stories/autos-transportation/best-time-buy-car-according-edmunds-data (accessed 2026-11-24)
+- **[T1]** Federal Insurance Office, U.S. Department of the Treasury, *Report on Personal Auto
+  Insurance Markets and Technological Change* (January 2025): "Usually, insurers must submit
+  these rates to state regulators for approval."
+  https://home.treasury.gov/system/files/311/Report%20on%20Personal%20Auto%20Insurance%20Markets%20and%20Technological%20Change.pdf (accessed 2026-11-24)
+- **[NC1]** National Association of Insurance Commissioners, "State Insurance Charts: Rate
+  Filing Methods for Property/Casualty Insurance, Workers' Compensation, Title" (state-by-state
+  filing methods such as prior approval and file-and-use).
+  https://content.naic.org/sites/default/files/model-law-chart-pa-10-rate-filing-methods-for-property-casualty-insurance-workers-comp-title.pdf (accessed 2026-11-24)
+- **[I1]** Insurance Journal, "JD Power: Drivers Keep Shopping Even as Auto Insurance Price
+  Increases Slow" (May 2, 2025), reporting J.D. Power's 2025 U.S. Insurance Shopping Study
+  (fielded April 2024–January 2025; 12,720 respondents). J.D. Power's own page blocked
+  automated access. https://www.insurancejournal.com/news/national/2025/05/02/822373.htm (accessed 2026-11-24)
 - **[C1]** U.S. Centers for Disease Control and Prevention, "Flu Season" (flu activity most
   often peaks December–February, with February the most common peak month; impact varies
   by season). https://www.cdc.gov/flu/about/season.html (page dated 2025-09-26; accessed 2026-11-20)
