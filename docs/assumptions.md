@@ -667,6 +667,23 @@ test landed near the truth and mainly narrowed the prior. Here it would mostly m
 prior's center down. The model's current estimate (0.0058) is below both, so the test should
 still pull search up, but probably by less than in healthcare.
 
+The calibrated fit is run anyway: a real team would calibrate with the test it got, since only
+the simulation shows this result is low. Skipping it because of that would use information
+no real team has.
+
+**Decision rule, set on 2026-11-25 before running the calibrated fit:** one fit with
+`--aks --calibrate --long --target-accept 0.95` (the settings that made the uncalibrated model
+converge). It replaces the uncalibrated long run as the planner model only if both of these
+hold:
+
+1. It converges by the same standard: Meridian's convergence check passes, under 2% of draws
+   diverge, and every parameter group's effective sample size is above 400.
+2. It validates at least as well: at least 13 of 16 true values inside the 90% intervals, and
+   the next-dollar ranking still in the true order.
+
+Otherwise the uncalibrated long run (`aks_long_target_accept_0.95`) goes into the planner.
+Either way, both fits are written up, and there are no further attempts.
+
 ---
 
 ## Scenario planner (Phase 4)
