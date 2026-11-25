@@ -367,6 +367,16 @@ categories:
         effect: 0.12
     spend_driver: own_promotion        # TV and search surge during promotions
 
+    lift_tests:                        # simulated experiments that calibrate the model
+      - channel: paid_search
+        n_test_markets: 3              # geo holdout: pause the channel in these markets
+        pre_weeks: 12                  # reference period before the test
+        test_start_week: 129           # week of June 23, 2025: ends before the fall promotion
+        test_weeks: 8
+        cooldown_weeks: 2              # keep measuring while carryover fades
+        replicates: 2000               # repeat the noise to estimate the standard error
+        random_seed: 20261126
+
     channels:
       tv:
         label: "TV"

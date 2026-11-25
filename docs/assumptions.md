@@ -590,13 +590,13 @@ on-off flights create clear variation.
 Fit with Meridian 2.2.0 defaults and automatic knot selection (42 knots), with both non-media
 factors as controls. No lift test.
 
-| | Short run (`models/car_insurance/aks/`) |
-|---|---|
-| Sampling | 10 chains x 2,500 steps, 10.9 min |
-| Worst R-hat | 3.41 (each market's baseline); 2.58 (how much paid search's effect varies by market) |
-| Lowest effective sample size | 13 |
-| Divergent draws | 12.6% |
-| Meridian's checks | Convergence fails; the other four pass |
+| | Short run (`models/car_insurance/aks/`) | Long run, smaller steps (`models/car_insurance/aks_long_target_accept_0.95/`) |
+|---|---|---|
+| Sampling | 10 chains x 2,500 steps, 10.9 min | 10 chains x 5,000 steps, target acceptance 0.95, 42.3 min |
+| Worst R-hat | 3.41 (each market's baseline); 2.58 (how much paid search's effect varies by market) | 1.006 |
+| Lowest effective sample size | 13 | 919 |
+| Divergent draws | 12.6% | 0.21% |
+| Meridian's checks | Convergence fails; the other four pass | All pass |
 
 This is the worst-converging fit in the project so far. Earlier short runs had worst R-hats
 of 1.07–1.29 and at most 4.6% divergent draws. The failures are concentrated in the
@@ -616,6 +616,56 @@ check passes, under 2% of draws diverge, and every parameter group's effective s
 above 400. If it passes, it gets the usual validation. If it fails, there is no more sampler
 tuning: the next step is a change to the model's structure, discussed before it's made, or car
 insurance stays out of the planner and becomes a case-study chapter.
+
+**Outcome (2026-11-25): it passed** (table above), and it even meets the stricter R-hat
+standard of 1.01. The estimates barely moved from the short run (each channel's median average
+cost changed by 7% or less), so the short run had the right answer, but its chains hadn't agreed on it yet.
+
+**Validation (`models/car_insurance/aks_long_target_accept_0.95/validation/`): mixed, the
+weakest score so far, but the budget ranking is right.** 13 of 16 true values are inside the
+90% intervals, and so is media's share of quotes (20.7% vs. a true 23.9%). The misses:
+
+- **Paid search's average cost: $172 per quote vs. a true $90.** The model gives search about
+  half its true credit. It's the same direction as healthcare's search miss, though smaller
+  (healthcare's uncalibrated model had $249 vs. a true $80).
+- **TV's average cost: $102 vs. a true $130**, just outside the interval ($80–130).
+- **TV's saturation point: 0.89 vs. a true 1.8.** The model thinks TV saturates sooner and
+  overstates TV's total effect. The two errors offset at today's spend: TV's marginal cost is
+  $189 vs. a true $190.
+
+The model ranks all four channels for the next dollar in the true order (TV, search, social,
+video), the first category where the whole ranking is right. For the budget changes the
+planner shows, TV's projected change is within 10% of the truth from half to double today's
+spend. Search, social and video changes come out too small: halving search loses 5,540 quotes
+a year in the model vs. 8,410 in truth. So the planner would be cautious about search, not
+wrong about its direction.
+
+### Calibrating paid search with a simulated lift test
+
+John chose to test search before deciding on the planner. Same method as healthcare
+(`src/lift_test.py`, then `fit_model.py --calibrate`), with one change of timing.
+
+| Item | Value | Label | Rationale |
+|---|---|---|---|
+| Test design | Geo holdout: paid search paused in 3 of 10 markets (picked at random) for 8 weeks from June 23, 2025; 2 more weeks measured while carryover fades; 12-week reference period before | Assumption | Same design as healthcare's test. Moved from healthcare's Sept. 8 start because that week is the start of Brindlecrest's fall promotion, when search spend runs about 25% above normal. A test then would measure search at unusually high (more saturated) spend. The measured weeks end before the promotion; the reference period includes the spring one, which hits test and control markets alike. |
+| Estimator, standard error, modeling data | Same as healthcare: difference-in-differences, spread across 2,000 reruns, modeling data unchanged | Assumption | See the healthcare table. |
+| Random seed | 20261126, set before the test was run, and kept | Assumption | Rerunning with other seeds until a test lands near the truth would be cherry-picking. |
+| Prior for paid search | LogNormal with mean 0.0081 and sd 0.0074 quotes per $: the test's result adjusted the way Meridian's CalibrationBuilder does | Sourced [M13] | Spend rate: the test withheld $3,026/day vs. the channel's $7,692/day (ratio 0.39, tau 1.54). Recency: the test ended 19 weeks before the data does (tau 0.29). Duration: p 0.998, negligible. |
+| Priors for the other channels | Meridian's default for a non-revenue outcome: ROI mean 0.0135, sd 0.0123 quotes per $ | Sourced [M15] | Only paid search differs from the uncalibrated fit. |
+
+**Result of the simulated test:** the test markets were markets 1, 3 and 9 (34%, 14% and 3%
+of the population). $169,428 of search spend was withheld. Measured ROI: **0.0081 ± 0.0044
+quotes per dollar (about $124 per quote).** True ROI during the test weeks: 0.0128 ($78), and
+the method averages 0.0129 across reruns, so it's unbiased. This run came in about one
+standard error low by chance, which happens in about 1 of 7 tests. True ROI over all 3 years:
+0.0111 ($90). The uncalibrated model's estimate is 0.0058 ($172).
+
+**Why this test may not help much:** after Meridian's adjustments, the test's prior for search
+(mean 0.0081) is centered *below* the default prior the uncalibrated model already used
+(0.0135), and it is about as wide relative to its mean (sd ±91% vs. ±91%). In healthcare, the
+test landed near the truth and mainly narrowed the prior. Here it would mostly move the
+prior's center down. The model's current estimate (0.0058) is below both, so the test should
+still pull search up, but probably by less than in healthcare.
 
 ---
 

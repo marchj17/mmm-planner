@@ -99,7 +99,7 @@ def run_test(cfg, sim, spec):
         "true_roi_in_test": true_lost / spend_withheld,
         "estimator_average_over_replicates": float(estimates.mean()),
         "replicates": spec["replicates"],
-        "notes": "ROI = extra outcomes per dollar (here, appointment requests per $). "
+        "notes": f"ROI = extra outcomes per dollar (here, {cfg['outcome_unit']}s per $). "
                  "measured_roi and standard_error are what the experiment reports; "
                  "true_roi_in_test is known only because the data is simulated.",
     }
@@ -115,7 +115,7 @@ def chart_test(cfg, sim, result, observed, test, control, pre, measure, out_path
     style_axis(ax)
     dates = sim["dates"][weeks]
     for group, color, name in [(control, INK_2, "Control markets"),
-                               (test, SERIES_2, "Test markets (search paused)")]:
+                               (test, SERIES_2, f"Test markets ({result['label'].lower()} paused)")]:
         series = observed[group][:, weeks].sum(axis=0)
         reference = observed[group][:, pre].sum(axis=0).mean()
         ax.plot(dates, series / reference * 100, color=color, linewidth=2, label=name)

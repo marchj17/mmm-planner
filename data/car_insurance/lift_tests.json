@@ -1,0 +1,25 @@
+{
+  "category": "car_insurance",
+  "tests": [
+    {
+      "channel": "paid_search",
+      "label": "Paid search",
+      "design": "Geo holdout: paid_search paused in 3 of 10 markets for 8 weeks, measured for 10 weeks against a 12-week reference period",
+      "test_markets": [
+        "market_01",
+        "market_03",
+        "market_09"
+      ],
+      "test_start": "2025-06-23",
+      "test_end": "2025-08-17",
+      "spend_withheld": 169428.49,
+      "measured_incremental_outcome": 1371.4,
+      "measured_roi": 0.008094171084159947,
+      "standard_error": 0.004395160090484652,
+      "true_roi_in_test": 0.012757604230312011,
+      "estimator_average_over_replicates": 0.01291487533698607,
+      "replicates": 2000,
+      "notes": "ROI = extra outcomes per dollar (here, quotes per $). measured_roi and standard_error are what the experiment reports; true_roi_in_test is known only because the data is simulated."
+    }
+  ]
+}
