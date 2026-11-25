@@ -1,0 +1,118 @@
+category: Car insurance (Brindlecrest Insurance)
+mode: full fit
+fitted: 2026-11-25 18:40 UTC
+meridian version: 2.2.0
+sampling: 10 chains; adapt 2000, burn-in 1000, keep 2000; 500 prior draws; seed 20261118
+sampler target acceptance: 0.95
+sampling minutes: 42.3
+cpu cores: 2
+baseline: automatic knot selection
+baseline knots: 42, at weeks starting 2023-01-02, 2023-01-16, 2023-01-30, 2023-02-06, 2023-03-27, 2023-04-24, 2023-05-01, 2023-06-05, 2023-06-26, 2023-08-14, 2023-08-21, 2023-09-04, 2023-09-11, 2023-09-25, 2023-10-16, 2023-11-06, 2023-11-20, 2024-01-29, 2024-02-05, 2024-02-26, 2024-03-25, 2024-04-22, 2024-04-29, 2024-06-03, 2024-07-15, 2024-09-02, 2024-09-09, 2024-09-30, 2024-10-07, 2024-10-14, 2024-10-28, 2025-01-27, 2025-02-03, 2025-03-24, 2025-03-31, 2025-07-28, 2025-09-01, 2025-09-08, 2025-09-29, 2025-10-06, 2025-12-08, 2025-12-22
+controls used: own_promotion, competitor_rate_increase
+controls left out: none
+priors: Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)
+
+== Convergence (R-hat; Meridian flags values above 1.2) ==
+          param  n_params  avg_r_hat  max_r_hat  percent_bad_r_hat row_idx_bad_r_hat col_idx_bad_r_hat
+0       alpha_m       4.0   1.000391   1.001019                0.0                []                []
+1       beta_gm      40.0   1.000507   1.002897                0.0                []                []
+2        beta_m       4.0   1.000394   1.001447                0.0                []                []
+3          ec_m       4.0   1.000236   1.000888                0.0                []                []
+4         eta_m       4.0   1.001230   1.003199                0.0                []                []
+5       gamma_c       2.0   1.000674   1.000711                0.0                []                []
+6      gamma_gc      20.0   1.000181   1.001019                0.0                []                []
+7   knot_values      42.0   1.004373   1.005652                0.0                []                []
+8          mu_t     156.0   1.004945   1.005799                0.0                []                []
+9         roi_m       4.0   1.001255   1.002393                0.0                []                []
+10        sigma       1.0   0.999690   0.999690                0.0                []                []
+11        tau_g      10.0   1.001519   1.002465                0.0                []                []
+12         xi_c       2.0   1.000777   1.001376                0.0                []                []
+
+== Sampler health ==
+Divergences in kept draws: 42 of 20,000 (0.21%)
+
+Effective sample size, lowest value in each parameter group (recommended: above 400)
+             min_bulk_ess  min_tail_ess
+alpha_m            7687.0        7705.0
+beta_gm            2026.0        6644.0
+beta_m             4696.0       10198.0
+ec_m               8120.0        5729.0
+eta_m              3589.0        8775.0
+gamma_c           11165.0       12982.0
+gamma_gc          10257.0       14440.0
+knot_values         996.0        2069.0
+mu_t                919.0        1842.0
+roi_m              2886.0        4770.0
+sigma             20452.0       15067.0
+tau_g              3131.0        4549.0
+xi_c               5923.0        8038.0
+
+== Meridian's health checks ==
+========================================
+Model Quality Checks
+========================================
+Overall Status: PASS
+Summary: Passed: No major quality issues were identified.
+Health Score: 99.7
+
+Check Results:
+----------------------------------------
+Convergence Check:
+  Status: PASS
+  Recommendation: The model has likely converged, as all parameters have R-hat values < 1.2.
+----------------------------------------
+Baseline Check:
+  Status: PASS
+  Recommendation: The posterior probability that the baseline is negative is 0.00. We recommend visually inspecting the baseline time series in the Model Fit charts to confirm this.
+----------------------------------------
+BayesianPPP Check:
+  Status: PASS
+  Recommendation: The Bayesian posterior predictive p-value is 0.94. The observed total outcome is consistent with the model's posterior predictive distribution.
+----------------------------------------
+GoodnessOfFit Check:
+  Status: PASS
+  Recommendation: R-squared = 0.7349, MAPE = 0.0248, and wMAPE = 0.0247. These goodness-of-fit metrics are intended for guidance and relative comparison.
+----------------------------------------
+PriorPosteriorShift Check:
+  Status: PASS
+  Recommendation: The model has successfully learned from the data. This is a positive sign that your data was informative.
+
+== Estimates (posterior; ci = credible interval) ==
+
+pct_of_contribution
+metric           mean   median    ci_lo    ci_hi
+channel                                         
+tv            10.9877  10.8583   8.5452  13.9032
+paid_search    6.3164   6.0012   2.6602  11.0578
+paid_social    2.3821   2.1056   0.7801   4.9056
+online_video   1.2677   1.2380   0.7905   1.8530
+All Channels  20.9539  20.6531  16.0806  26.8208
+
+roi
+metric          mean  median   ci_lo   ci_hi
+channel                                     
+tv            0.0099  0.0098  0.0077  0.0126
+paid_search   0.0061  0.0058  0.0026  0.0107
+paid_social   0.0054  0.0048  0.0018  0.0111
+online_video  0.0034  0.0034  0.0021  0.0050
+All Channels  0.0071  0.0070  0.0054  0.0091
+
+mroi
+metric          mean  median   ci_lo   ci_hi
+channel                                     
+tv            0.0053  0.0053  0.0042  0.0065
+paid_search   0.0030  0.0028  0.0011  0.0052
+paid_social   0.0022  0.0020  0.0006  0.0046
+online_video  0.0018  0.0017  0.0008  0.0029
+All Channels     NaN     NaN     NaN     NaN
+
+cpik
+metric            mean    median     ci_lo     ci_hi
+channel                                             
+tv            103.0347  101.9818   79.6472  129.5878
+paid_search   198.8961  172.2200   93.4661  388.5155
+paid_social   255.0919  210.3615   90.2923  567.8149
+online_video  311.8913  298.1678  199.1992  466.9310
+All Channels  144.4133  142.9782  110.0990  183.6335
+
+Steps that failed: none
