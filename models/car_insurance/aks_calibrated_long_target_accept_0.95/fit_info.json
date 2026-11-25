@@ -1,0 +1,15 @@
+{
+  "category": "Car insurance (Brindlecrest Insurance)",
+  "mode": "full fit",
+  "fitted": "2026-11-25 19:39 UTC",
+  "meridian version": "2.2.0",
+  "sampling": "10 chains; adapt 2000, burn-in 1000, keep 2000; 500 prior draws; seed 20261118",
+  "sampler target acceptance": 0.95,
+  "sampling minutes": 28.3,
+  "cpu cores": 2,
+  "baseline": "automatic knot selection",
+  "baseline knots": "42, at weeks starting 2023-01-02, 2023-01-16, 2023-01-30, 2023-02-06, 2023-03-27, 2023-04-24, 2023-05-01, 2023-06-05, 2023-06-26, 2023-08-14, 2023-08-21, 2023-09-04, 2023-09-11, 2023-09-25, 2023-10-16, 2023-11-06, 2023-11-20, 2024-01-29, 2024-02-05, 2024-02-26, 2024-03-25, 2024-04-22, 2024-04-29, 2024-06-03, 2024-07-15, 2024-09-02, 2024-09-09, 2024-09-30, 2024-10-07, 2024-10-14, 2024-10-28, 2025-01-27, 2025-02-03, 2025-03-24, 2025-03-31, 2025-07-28, 2025-09-01, 2025-09-08, 2025-09-29, 2025-10-06, 2025-12-08, 2025-12-22",
+  "controls used": "own_promotion, competitor_rate_increase",
+  "controls left out": "none",
+  "priors": "Calibrated ROI priors: tv: ROI prior mean 0.0135 sd 0.0123 quotes per $ (about $74 per quote; default); paid_search: ROI prior mean 0.0081 sd 0.0074 quotes per $ (about $123 per quote; lift test 2025-06-23 to 2025-08-17; Meridian adjustments: spend ratio 0.39 (tau 1.54), 19.0 weeks before data end (tau 0.288), duration p 0.998; raw 0.0081 \u00b1 0.0044); paid_social: ROI prior mean 0.0135 sd 0.0123 quotes per $ (about $74 per quote; default); online_video: ROI prior mean 0.0135 sd 0.0123 quotes per $ (about $74 per quote; default)"
+}
