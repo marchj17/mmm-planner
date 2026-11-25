@@ -1,0 +1,14 @@
+,min_bulk_ess,min_tail_ess
+alpha_m,49.0,146.0
+beta_gm,31.0,17.0
+beta_m,36.0,43.0
+ec_m,91.0,2108.0
+eta_m,29.0,13.0
+gamma_c,93.0,501.0
+gamma_gc,36.0,42.0
+knot_values,35.0,41.0
+mu_t,35.0,41.0
+roi_m,53.0,442.0
+sigma,77.0,6320.0
+tau_g,33.0,24.0
+xi_c,33.0,21.0

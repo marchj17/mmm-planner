@@ -1,0 +1,118 @@
+category: Car insurance (Brindlecrest Insurance)
+mode: full fit
+fitted: 2026-11-25 17:37 UTC
+meridian version: 2.2.0
+sampling: 10 chains; adapt 1000, burn-in 500, keep 1000; 500 prior draws; seed 20261118
+sampler target acceptance: 0.85
+sampling minutes: 10.9
+cpu cores: 2
+baseline: automatic knot selection
+baseline knots: 42, at weeks starting 2023-01-02, 2023-01-16, 2023-01-30, 2023-02-06, 2023-03-27, 2023-04-24, 2023-05-01, 2023-06-05, 2023-06-26, 2023-08-14, 2023-08-21, 2023-09-04, 2023-09-11, 2023-09-25, 2023-10-16, 2023-11-06, 2023-11-20, 2024-01-29, 2024-02-05, 2024-02-26, 2024-03-25, 2024-04-22, 2024-04-29, 2024-06-03, 2024-07-15, 2024-09-02, 2024-09-09, 2024-09-30, 2024-10-07, 2024-10-14, 2024-10-28, 2025-01-27, 2025-02-03, 2025-03-24, 2025-03-31, 2025-07-28, 2025-09-01, 2025-09-08, 2025-09-29, 2025-10-06, 2025-12-08, 2025-12-22
+controls used: own_promotion, competitor_rate_increase
+controls left out: none
+priors: Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)
+
+== Convergence (R-hat; Meridian flags values above 1.2) ==
+          param  n_params  avg_r_hat  max_r_hat  percent_bad_r_hat                           row_idx_bad_r_hat                           col_idx_bad_r_hat
+0       alpha_m       4.0   1.130934   1.363421           0.250000                                         [3]                                          []
+1       beta_gm      40.0   1.194882   2.534692           0.350000  [0, 0, 1, 1, 1, 2, 2, 4, 5, 7, 8, 8, 9, 9]  [1, 3, 1, 2, 3, 1, 3, 3, 1, 3, 1, 3, 1, 3]
+2        beta_m       4.0   1.303181   1.712770           0.500000                                      [1, 3]                                          []
+3          ec_m       4.0   1.071561   1.157541           0.000000                                          []                                          []
+4         eta_m       4.0   1.407611   2.575237           0.250000                                         [1]                                          []
+5       gamma_c       2.0   1.149867   1.160333           0.000000                                          []                                          []
+6      gamma_gc      20.0   1.151540   1.559154           0.250000                             [1, 2, 5, 6, 8]                             [0, 0, 0, 0, 0]
+7   knot_values      42.0   1.084369   1.458670           0.047619                                     [4, 24]                                          []
+8          mu_t     156.0   1.094332   1.458670           0.057692        [10, 11, 12, 13, 79, 80, 81, 82, 83]                                          []
+9         roi_m       4.0   1.137959   1.322516           0.250000                                         [3]                                          []
+10        sigma       1.0   1.194312   1.194312           0.000000                                          []                                          []
+11        tau_g      10.0   1.434422   3.414527           0.400000                                [3, 4, 5, 6]                                          []
+12         xi_c       2.0   1.133328   1.184599           0.000000                                          []                                          []
+
+== Sampler health ==
+Divergences in kept draws: 1,262 of 10,000 (12.62%)
+
+Effective sample size, lowest value in each parameter group (recommended: above 400)
+             min_bulk_ess  min_tail_ess
+alpha_m              49.0         146.0
+beta_gm              31.0          17.0
+beta_m               36.0          43.0
+ec_m                 91.0        2108.0
+eta_m                29.0          13.0
+gamma_c              93.0         501.0
+gamma_gc             36.0          42.0
+knot_values          35.0          41.0
+mu_t                 35.0          41.0
+roi_m                53.0         442.0
+sigma                77.0        6320.0
+tau_g                33.0          24.0
+xi_c                 33.0          21.0
+
+== Meridian's health checks ==
+========================================
+Model Quality Checks
+========================================
+Overall Status: FAIL
+Summary: Failed: Quality issues were detected in your model. Address failed checks before proceeding.
+Health Score: 99.7
+
+Check Results:
+----------------------------------------
+Convergence Check:
+  Status: FAIL
+  Recommendation: The model hasn't fully converged, and the `max_r_hat` for parameter `tau_g` is 3.41. Manually inspect the parameters with high R-hat values to determine if the results are acceptable for your use case, and consider increasing MCMC iterations or investigating model misspecification.
+----------------------------------------
+Baseline Check:
+  Status: PASS
+  Recommendation: The posterior probability that the baseline is negative is 0.00. We recommend visually inspecting the baseline time series in the Model Fit charts to confirm this.
+----------------------------------------
+BayesianPPP Check:
+  Status: PASS
+  Recommendation: The Bayesian posterior predictive p-value is 0.88. The observed total outcome is consistent with the model's posterior predictive distribution.
+----------------------------------------
+GoodnessOfFit Check:
+  Status: PASS
+  Recommendation: R-squared = 0.7363, MAPE = 0.0247, and wMAPE = 0.0246. These goodness-of-fit metrics are intended for guidance and relative comparison.
+----------------------------------------
+PriorPosteriorShift Check:
+  Status: PASS
+  Recommendation: The model has successfully learned from the data. This is a positive sign that your data was informative.
+
+== Estimates (posterior; ci = credible interval) ==
+
+pct_of_contribution
+metric           mean   median    ci_lo    ci_hi
+channel                                         
+tv            11.0264  11.0661   8.5611  13.7545
+paid_search    6.2738   6.1476   2.7566  10.8218
+paid_social    2.5186   2.2576   0.8247   4.7598
+online_video   1.3200   1.2878   0.8090   1.8594
+All Channels  21.1388  20.9768  16.1753  26.2361
+
+roi
+metric          mean  median   ci_lo   ci_hi
+channel                                     
+tv            0.0100  0.0100  0.0077  0.0124
+paid_search   0.0061  0.0060  0.0027  0.0105
+paid_social   0.0057  0.0051  0.0019  0.0107
+online_video  0.0036  0.0035  0.0022  0.0050
+All Channels  0.0072  0.0071  0.0055  0.0089
+
+mroi
+metric          mean  median   ci_lo   ci_hi
+channel                                     
+tv            0.0053  0.0053  0.0042  0.0064
+paid_search   0.0028  0.0026  0.0011  0.0051
+paid_social   0.0024  0.0021  0.0006  0.0046
+online_video  0.0019  0.0018  0.0008  0.0034
+All Channels     NaN     NaN     NaN     NaN
+
+cpik
+metric            mean    median     ci_lo     ci_hi
+channel                                             
+tv            102.4763  100.0362   80.4839  129.3067
+paid_search   195.4815  168.0671   95.4747  374.8184
+paid_social   240.6915  196.1390   93.0308  536.9310
+online_video  300.6274  286.5289  198.4518  456.1053
+All Channels  142.8890  140.7286  112.5179  182.5029
+
+Steps that failed: none

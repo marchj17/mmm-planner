@@ -1,0 +1,15 @@
+{
+  "category": "Car insurance (Brindlecrest Insurance)",
+  "mode": "full fit",
+  "fitted": "2026-11-25 17:37 UTC",
+  "meridian version": "2.2.0",
+  "sampling": "10 chains; adapt 1000, burn-in 500, keep 1000; 500 prior draws; seed 20261118",
+  "sampler target acceptance": 0.85,
+  "sampling minutes": 10.9,
+  "cpu cores": 2,
+  "baseline": "automatic knot selection",
+  "baseline knots": "42, at weeks starting 2023-01-02, 2023-01-16, 2023-01-30, 2023-02-06, 2023-03-27, 2023-04-24, 2023-05-01, 2023-06-05, 2023-06-26, 2023-08-14, 2023-08-21, 2023-09-04, 2023-09-11, 2023-09-25, 2023-10-16, 2023-11-06, 2023-11-20, 2024-01-29, 2024-02-05, 2024-02-26, 2024-03-25, 2024-04-22, 2024-04-29, 2024-06-03, 2024-07-15, 2024-09-02, 2024-09-09, 2024-09-30, 2024-10-07, 2024-10-14, 2024-10-28, 2025-01-27, 2025-02-03, 2025-03-24, 2025-03-31, 2025-07-28, 2025-09-01, 2025-09-08, 2025-09-29, 2025-10-06, 2025-12-08, 2025-12-22",
+  "controls used": "own_promotion, competitor_rate_increase",
+  "controls left out": "none",
+  "priors": "Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)"
+}
