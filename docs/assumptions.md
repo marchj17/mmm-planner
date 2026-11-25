@@ -585,6 +585,40 @@ on-off flights create clear variation.
 
 ---
 
+## Car insurance model (Phase 5)
+
+Fit with Meridian 2.2.0 defaults and automatic knot selection (42 knots), with both non-media
+factors as controls. No lift test.
+
+| | Short run (`models/car_insurance/aks/`) |
+|---|---|
+| Sampling | 10 chains x 2,500 steps, 10.9 min |
+| Worst R-hat | 3.41 (each market's baseline); 2.58 (how much paid search's effect varies by market) |
+| Lowest effective sample size | 13 |
+| Divergent draws | 12.6% |
+| Meridian's checks | Convergence fails; the other four pass |
+
+This is the worst-converging fit in the project so far. Earlier short runs had worst R-hats
+of 1.07–1.29 and at most 4.6% divergent draws. The failures are concentrated in the
+market-level parts of the model: each market's baseline, each market's media effects, and how
+much those effects vary between markets. The data was checked for an obvious cause (spend
+correlation between channels, spend per person across markets, market sizes) and looks
+similar to financial services, which converged. The short run's estimates aren't trusted
+and weren't validated.
+
+**Stopping rule, decided on 2026-11-25 before running the next fit:** one more fit of the
+same model, unchanged except sampled twice as long with smaller sampler steps (`--long
+--target-accept 0.95`: 2,000 tuning steps, 1,000 burn-in, 2,000 kept draws per chain, target
+acceptance 0.95 instead of 0.85). Each change fixed a different problem earlier: smaller steps
+cut financial services' divergent draws from 0.9% to 0.09%, and the longer run raised
+automotive's lowest effective sample size from 56 to 704. It passes if Meridian's convergence
+check passes, under 2% of draws diverge, and every parameter group's effective sample size is
+above 400. If it passes, it gets the usual validation. If it fails, there is no more sampler
+tuning: the next step is a change to the model's structure, discussed before it's made, or car
+insurance stays out of the planner and becomes a case-study chapter.
+
+---
+
 ## Scenario planner (Phase 4)
 
 The planner (`app/planner.py`, math in `app/scenario.py`) reads the main model's exported
