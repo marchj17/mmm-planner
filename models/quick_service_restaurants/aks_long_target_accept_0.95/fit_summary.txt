@@ -1,0 +1,122 @@
+category: Quick-service restaurants (Dunmarrow Burgers)
+mode: full fit
+fitted: 2026-11-29 18:47 UTC
+meridian version: 2.2.0
+sampling: 10 chains; adapt 2000, burn-in 1000, keep 2000; 500 prior draws; seed 20261118
+sampler target acceptance: 0.95
+sampling minutes: 35.8
+cpu cores: 2
+baseline: automatic knot selection
+baseline knots: 50, at weeks starting 2023-01-02, 2023-02-20, 2023-03-27, 2023-04-17, 2023-04-24, 2023-05-22, 2023-05-29, 2023-06-19, 2023-07-03, 2023-07-10, 2023-08-07, 2023-08-28, 2023-09-04, 2023-09-18, 2023-10-30, 2023-11-13, 2023-11-20, 2024-01-29, 2024-03-04, 2024-03-18, 2024-04-01, 2024-04-22, 2024-04-29, 2024-05-06, 2024-06-10, 2024-07-01, 2024-07-08, 2024-07-29, 2024-08-05, 2024-08-26, 2024-09-23, 2024-10-21, 2024-11-25, 2024-12-09, 2025-01-27, 2025-02-03, 2025-02-24, 2025-04-14, 2025-04-21, 2025-04-28, 2025-05-12, 2025-06-30, 2025-07-07, 2025-08-04, 2025-08-11, 2025-09-22, 2025-10-06, 2025-10-27, 2025-12-08, 2025-12-22
+controls used: limited_time_offer, competitor_value_deal
+controls left out: none
+priors: Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)
+
+== Convergence (R-hat; Meridian flags values above 1.2) ==
+          param  n_params  avg_r_hat  max_r_hat  percent_bad_r_hat row_idx_bad_r_hat col_idx_bad_r_hat
+0       alpha_m       5.0   1.001363   1.002859                0.0                []                []
+1       beta_gm      50.0   1.000670   1.008157                0.0                []                []
+2        beta_m       5.0   1.001110   1.003296                0.0                []                []
+3          ec_m       5.0   1.000471   1.001838                0.0                []                []
+4         eta_m       5.0   1.000545   1.001808                0.0                []                []
+5       gamma_c       2.0   1.000782   1.001017                0.0                []                []
+6      gamma_gc      20.0   1.000541   1.001942                0.0                []                []
+7   knot_values      50.0   1.010757   1.012358                0.0                []                []
+8          mu_t     156.0   1.011716   1.013487                0.0                []                []
+9         roi_m       5.0   1.002132   1.007167                0.0                []                []
+10        sigma       1.0   0.999960   0.999960                0.0                []                []
+11        tau_g      10.0   1.004713   1.008416                0.0                []                []
+12         xi_c       2.0   1.000739   1.000828                0.0                []                []
+
+== Sampler health ==
+Divergences in kept draws: 118 of 20,000 (0.59%)
+
+Effective sample size, lowest value in each parameter group (recommended: above 400)
+             min_bulk_ess  min_tail_ess
+alpha_m            6461.0        7714.0
+beta_gm            1049.0        1759.0
+beta_m             3567.0        7110.0
+ec_m               4132.0        4669.0
+eta_m              4313.0        8763.0
+gamma_c           10425.0       11963.0
+gamma_gc           9570.0       13103.0
+knot_values         661.0         773.0
+mu_t                618.0         746.0
+roi_m              1444.0        1892.0
+sigma             19071.0       14743.0
+tau_g              1275.0        1327.0
+xi_c               5247.0        6323.0
+
+== Meridian's health checks ==
+========================================
+Model Quality Checks
+========================================
+Overall Status: PASS
+Summary: Passed: No major quality issues were identified.
+Health Score: 99.9
+
+Check Results:
+----------------------------------------
+Convergence Check:
+  Status: PASS
+  Recommendation: The model has likely converged, as all parameters have R-hat values < 1.2.
+----------------------------------------
+Baseline Check:
+  Status: PASS
+  Recommendation: The posterior probability that the baseline is negative is 0.00. We recommend visually inspecting the baseline time series in the Model Fit charts to confirm this.
+----------------------------------------
+BayesianPPP Check:
+  Status: PASS
+  Recommendation: The Bayesian posterior predictive p-value is 0.99. The observed total outcome is consistent with the model's posterior predictive distribution.
+----------------------------------------
+GoodnessOfFit Check:
+  Status: PASS
+  Recommendation: R-squared = 0.8604, MAPE = 0.0171, and wMAPE = 0.0170. These goodness-of-fit metrics are intended for guidance and relative comparison.
+----------------------------------------
+PriorPosteriorShift Check:
+  Status: PASS
+  Recommendation: The model has successfully learned from the data. This is a positive sign that your data was informative.
+
+== Estimates (posterior; ci = credible interval) ==
+
+pct_of_contribution
+metric           mean   median    ci_lo    ci_hi
+channel                                         
+tv             4.1471   4.0641   2.9959   5.5653
+radio          0.6296   0.5771   0.2316   1.2019
+paid_social    4.8741   4.4639   1.9936   9.1501
+online_video   3.4277   3.2141   1.8052   5.7361
+out_of_home    1.3214   1.1349   0.5152   2.7932
+All Channels  14.3999  14.0426  10.4258  19.4641
+
+roi
+metric          mean  median   ci_lo   ci_hi
+channel                                     
+tv            0.4252  0.4166  0.3071  0.5705
+radio         0.7296  0.6688  0.2684  1.3928
+paid_social   0.4997  0.4576  0.2044  0.9380
+online_video  0.5710  0.5354  0.3007  0.9556
+out_of_home   0.4403  0.3781  0.1716  0.9306
+All Channels  0.4902  0.4780  0.3549  0.6626
+
+mroi
+metric          mean  median   ci_lo   ci_hi
+channel                                     
+tv            0.2619  0.2592  0.1753  0.3561
+radio         0.3845  0.3439  0.1187  0.7913
+paid_social   0.2122  0.2047  0.0834  0.3662
+online_video  0.2587  0.2482  0.1164  0.4309
+out_of_home   0.2103  0.1857  0.0678  0.4383
+All Channels     NaN     NaN     NaN     NaN
+
+cpik
+metric          mean  median   ci_lo   ci_hi
+channel                                     
+tv            2.4379  2.4001  1.7527  3.2560
+radio         1.7704  1.4952  0.7180  3.7259
+paid_social   2.4790  2.1852  1.0660  4.8928
+online_video  1.9825  1.8676  1.0465  3.3252
+out_of_home   2.9513  2.6446  1.0745  5.8258
+All Channels  2.1154  2.0919  1.5092  2.8176
+
+Steps that failed: none
