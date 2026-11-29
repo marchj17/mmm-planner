@@ -124,7 +124,8 @@ def write_summary(cfg, comp, share, fit_dir, out_path):
     for name, col in [("True", "truth"), ("Model", "estimate")]:
         ranked = mc.sort_values(col)
         lines.append(f"  {name:<6}" + ", ".join(
-            f"{r['label']} ${r[col]:,.0f}" for _, r in ranked.iterrows()))
+            f"{r['label']} ${r[col]:,.2f}" if r[col] < 20 else f"{r['label']} ${r[col]:,.0f}"
+            for _, r in ranked.iterrows()))  # cents for small costs (restaurants, retail)
 
     lines += ["", "Every estimate:"]
     table = comp[["label", "measure", "truth", "estimate", "ci_lo", "ci_hi", "inside_90pct"]]

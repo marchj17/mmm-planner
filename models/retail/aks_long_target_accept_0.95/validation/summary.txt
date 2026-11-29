@@ -1,0 +1,48 @@
+Validation: Retail (omnichannel) (Larkhollow Home)
+Fit: models/retail/aks_long_target_accept_0.95
+Estimates are posterior medians; intervals are 90% credible intervals.
+
+True value inside the model's 90% interval:
+  Average cost per sales dollar: 5 of 5 (missed: none)
+  Marginal cost per sales dollar: 5 of 5 (missed: none)
+  Carryover (weekly decay): 5 of 5 (missed: none)
+  Saturation point: 5 of 5 (missed: none)
+  Media share of sales dollars: estimate 5.6% (90%: 3.5-9.3%), true 8.4% -> inside
+
+Interval barely narrower than the prior's (at least 80% as wide), so the data pinned it down only loosely:
+  TV, saturation point: 96% of prior width
+  Paid search, carryover (weekly decay): 96% of prior width
+  Paid search, saturation point: 99% of prior width
+  Paid social, carryover (weekly decay): 99% of prior width
+  Paid social, saturation point: 103% of prior width
+  Programmatic display, carryover (weekly decay): 99% of prior width
+  Programmatic display, saturation point: 97% of prior width
+  Online video, carryover (weekly decay): 95% of prior width
+  Online video, saturation point: 94% of prior width
+
+Cheapest next dollar (marginal cost per sales dollar, lowest first):
+  True  TV $0.60, Paid search $0.77, Paid social $0.94, Online video $1.11, Programmatic display $1.37
+  Model TV $0.82, Paid search $1.53, Online video $1.93, Programmatic display $1.96, Paid social $2.16
+
+Every estimate:
+               label          measure  truth  estimate  ci_lo  ci_hi  inside_90pct
+                  TV         avg_cost   0.42      0.53   0.33   0.87          True
+                  TV    marginal_cost   0.60      0.82   0.50   1.49          True
+                  TV            decay   0.50      0.44   0.21   0.64          True
+                  TV saturation_point   2.00      1.64   0.77   2.69          True
+         Paid search         avg_cost   0.25      0.68   0.18   3.21          True
+         Paid search    marginal_cost   0.77      1.53   0.36   8.98          True
+         Paid search            decay   0.10      0.42   0.05   0.92          True
+         Paid search saturation_point   0.50      1.05   0.24   2.25          True
+         Paid social         avg_cost   0.45      0.92   0.26   3.77          True
+         Paid social    marginal_cost   0.94      2.16   0.57  10.75          True
+         Paid social            decay   0.20      0.46   0.04   0.94          True
+         Paid social saturation_point   1.00      0.98   0.21   2.19          True
+Programmatic display         avg_cost   0.71      0.84   0.21   3.70          True
+Programmatic display    marginal_cost   1.37      1.96   0.45  10.09          True
+Programmatic display            decay   0.15      0.51   0.05   0.95          True
+Programmatic display saturation_point   1.20      0.99   0.21   2.19          True
+        Online video         avg_cost   0.56      0.89   0.27   3.31          True
+        Online video    marginal_cost   1.11      1.93   0.56   8.14          True
+        Online video            decay   0.30      0.53   0.08   0.94          True
+        Online video saturation_point   1.00      0.93   0.20   2.10          True

@@ -940,6 +940,54 @@ for costs under $20, because whole dollars hid the differences at about $2 per t
 
 ---
 
+## Retail model (Phase 5)
+
+Fit with Meridian 2.2.0 defaults for a revenue outcome (each channel's ROI prior LogNormal(0.2,
+0.9), median $1.22 of sales per $1) and automatic knot selection (55 knots), with both non-media
+factors as controls. Long, smaller-step settings from the start
+(`models/retail/aks_long_target_accept_0.95/`). No lift test.
+
+| Check | Result |
+|---|---|
+| Sampling | 10 chains x 5,000 steps, 28.1 min |
+| Worst R-hat | 1.011 (baseline; ROI parameters also 1.011 at most) |
+| Lowest effective sample size | 638 (baseline) |
+| Divergent draws | 94 of 20,000 (0.47%) |
+| Meridian's checks | Pass (all five; health score 100) |
+
+**Validation (`validation/`): every true value is inside its interval, but only TV is
+learned.** All 20 true values (4 measures x 5 channels) and media's share of sales (estimate
+5.6%, 90% range 3.5–9.3%, true 8.4%) are inside the 90% intervals. That's because the
+intervals are wide, not because the estimates are close:
+
+| Channel | True average return per $1 | Model (median) | Model's share of the true return | Width of the 90% interval (high ÷ low) |
+|---|---|---|---|---|
+| TV | $2.38 | $1.90 | 80% | 2.6x |
+| Paid search | $4.00 | $1.46 | 37% | 17.7x |
+| Paid social | $2.22 | $1.08 | 49% | 14.4x |
+| Programmatic display | $1.41 | $1.19 | 84% | 17.4x |
+| Online video | $1.79 | $1.12 | 63% | 12.5x |
+
+- The four digital channels' estimates sit near the prior's median ($1.22), and all 8 of their
+  carryover and saturation intervals are about as wide as their priors. The data says
+  little about them. Media drives 8.4% of sales here, the lowest of any category, and each
+  digital channel 0.5–3%, against 8% weekly noise.
+- Every channel's estimate is below its truth, because every true return is above the prior's
+  median. Search, which saturates early, is furthest off (its saturation point is estimated at
+  1.05 vs. a true 0.5, the cross-category pattern below).
+- At the margin, the model ranks TV ($0.82 per sales dollar; true $0.60) and then search ($1.53;
+  true $0.77) correctly, but gets the other three in the wrong order. It says the next dollar
+  on search, social or video returns 46–66 cents, when the truth is $0.90–1.30. A planner built
+  on it would make cutting digital look nearly free.
+
+**Decision (2026-11-29): retail is not in the scenario planner** (no `planner_model`). The
+brief says to fix a poorly validating model or leave it out. Coverage of 20 of 20 hides that
+four of five channels are mostly the prior. A lift test on search would correct only one of
+the four. It stays in the case study as the example where a model "passes" while mostly
+repeating its starting assumptions.
+
+---
+
 ## Across categories: saturation points come from the prior (QA, 2026-11-29)
 
 Comparing the four planner models side by side shows a pattern no single category does. The
@@ -954,6 +1002,7 @@ whatever the truth is (0.4 to 2.5), close to Meridian's default prior (centered 
 | Automotive | 0.5 / 1.10 | 1.69 | 2.2 / 1.64 | 0.92 |
 | Car insurance | 0.6 / 1.17 | 1.91 | 1.8 / 0.89 | 0.78 |
 | Quick-service restaurants (added after the QA) | no search | n/a | 2.0 / 1.48 | 1.33 |
+| Retail (added after the QA; not in the planner) | 0.5 / 1.05 | 2.73 | 2.0 / 1.64 | 1.26 |
 
 - Search was set to saturate early in every category (an assumption, see each category's
   table), and its saturation point is overestimated every time. A model that thinks search
@@ -966,11 +1015,12 @@ whatever the truth is (0.4 to 2.5), close to Meridian's default prior (centered 
   the more the model overstates its average cost (correlation of the logs: −0.51). Restaurants
   don't follow it: out-of-home saturates early but gets slightly too much credit (0.83x), and
   TV saturates late but gets too little (1.33x). With them, the correlation over 22 channels
-  weakens to −0.33. The search pattern above still holds; restaurants have no search.
+  weakens to −0.33. The search pattern above still holds; restaurants have no search. Retail's
+  search repeats it (2.73x); with retail, the correlation over 27 channels is −0.35.
 - Marginal cost is not more accurate in general. Typical error (the median channel's "times
   off" factor) across the first 17 channels is about 32%, vs. about 20% for average cost; over
-  all 22, it is 32% vs. 24%. For search and TV, marginal cost is closer in 5 of the first 8
-  cases.
+  all 22, it is 32% vs. 24%; over 27 with retail, 33% vs. 27%. For search and TV, marginal cost
+  is closer in 5 of the first 8 cases.
 
 This is a cause of the paid search misses in healthcare and car insurance. It probably adds
 to the confounding with illness described for healthcare, and it is not a code error. In
