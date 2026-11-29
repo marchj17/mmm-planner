@@ -331,6 +331,7 @@ categories:
     outcome: "online_quotes_started"
     outcome_label: "Online quotes started"
     outcome_unit: "quote"
+    planner_model: aks_long_target_accept_0.95  # uncalibrated: closer to the truth; see docs/assumptions.md
     random_seed: 20261125
 
     geos:                              # a simulated state's 10 TV markets (fictional)

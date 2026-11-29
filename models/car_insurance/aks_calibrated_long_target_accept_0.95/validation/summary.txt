@@ -1,0 +1,39 @@
+Validation: Car insurance (Brindlecrest Insurance)
+Fit: models/car_insurance/aks_calibrated_long_target_accept_0.95
+Estimates are posterior medians; intervals are 90% credible intervals.
+
+True value inside the model's 90% interval:
+  Average cost per quote: 2 of 4 (missed: TV, Paid search)
+  Marginal cost per quote: 4 of 4 (missed: none)
+  Carryover (weekly decay): 4 of 4 (missed: none)
+  Saturation point: 3 of 4 (missed: TV)
+  Media share of quotes: estimate 19.6% (90%: 15.2-25.6%), true 23.9% -> inside
+
+Interval barely narrower than the prior's (at least 80% as wide), so the data pinned it down only loosely:
+  Paid search, saturation point: 94% of prior width
+  Paid social, carryover (weekly decay): 100% of prior width
+  Paid social, saturation point: 97% of prior width
+  Online video, saturation point: 92% of prior width
+
+Cheapest next dollar (marginal cost per quote, lowest first):
+  True  TV $190, Paid search $242, Paid social $373, Online video $420
+  Model TV $189, Paid search $413, Paid social $509, Online video $582
+
+Every estimate:
+       label          measure  truth  estimate  ci_lo    ci_hi  inside_90pct
+          TV         avg_cost 130.00    102.19  79.96   129.99         False
+          TV    marginal_cost 190.05    189.00 153.72   239.38          True
+          TV            decay   0.55      0.60   0.53     0.67          True
+          TV saturation_point   1.80      0.90   0.53     1.54         False
+ Paid search         avg_cost  90.00    206.80 105.49   519.36         False
+ Paid search    marginal_cost 241.65    413.25 208.85 1,209.00          True
+ Paid search            decay   0.10      0.33   0.03     0.76          True
+ Paid search saturation_point   0.60      1.22   0.38     2.35          True
+ Paid social         avg_cost 190.00    211.14  91.71   568.86          True
+ Paid social    marginal_cost 373.42    509.48 213.53 1,726.06          True
+ Paid social            decay   0.20      0.57   0.06     0.96          True
+ Paid social saturation_point   1.10      0.88   0.18     2.10          True
+Online video         avg_cost 220.00    296.83 197.97   466.28          True
+Online video    marginal_cost 419.97    581.52 339.05 1,291.31          True
+Online video            decay   0.30      0.29   0.06     0.55          True
+Online video saturation_point   0.90      0.94   0.23     2.08          True

@@ -684,6 +684,79 @@ hold:
 Otherwise the uncalibrated long run (`aks_long_target_accept_0.95`) goes into the planner.
 Either way, both fits are written up, and there are no further attempts.
 
+**Outcome (2026-11-25): the calibrated fit passed both parts, so it became the planner
+model** (until the QA change below). It made paid search slightly *worse*.
+
+| | Uncalibrated long run | Calibrated long run | Truth |
+|---|---|---|---|
+| Sampling time | 42.3 min | 28.3 min | |
+| Worst R-hat / divergent draws / lowest ESS | 1.006 / 0.21% / 919 | 1.022 / 0.13% / 613 | |
+| True values inside 90% intervals | 13 of 16 | 13 of 16 (same misses) | |
+| Next-dollar ranking | TV, search, social, video | TV, search, social, video | TV, search, social, video |
+| Paid search avg. cost per quote | $172 (93–389) | $207 (105–519) | $90 |
+| Paid search marginal cost per quote | $352 | $413 | $242 |
+| Quotes lost a year if search is halved | 5,540 | 4,600 | 8,410 |
+| Media share of quotes | 20.7% | 19.6% | 23.9% |
+
+TV, social and video barely changed. Search moved away from the truth because the test came
+in low: its prior (median about 0.0060 quotes per $ once the lognormal's skew is counted) sits
+below the default prior's (about 0.0100), so it pulled search down. In healthcare, a test
+that landed near the truth fixed most of search's error. Here, one test that came in low
+by chance made it slightly worse, and a real team would have had no way to know.
+
+The decision rule had a gap: it checked how many truths fell inside the intervals and the
+ranking, but not whether search, the channel the test was for, got closer to the truth. The
+rule was followed as written anyway, since changing it after seeing the results would defeat
+the point of setting it in advance. It is also what a real team would do: use the
+experiment-calibrated model. The difference for planning is modest. Both models rank the
+channels correctly, and both understate what halving search would cost (the calibrated one
+by about 45%, the uncalibrated one by about 34%).
+
+**Change after QA (2026-11-29): the planner uses the uncalibrated long run**
+(`planner_model: aks_long_target_accept_0.95`). John asked for the models to be as accurate
+as reasonably possible. The two fits tie on the rule's checks, and the uncalibrated one is
+closer to the truth on every measure where they differ (search's average and marginal cost,
+the cost of halving search, media's share). This departs from the rule set in advance. It
+doesn't tune anything: it picks the fit that already passed. Choosing by closeness to the
+truth is only possible because the data is simulated. The calibrated fit and the lift test
+stay in the repo as a case-study chapter on what one unlucky experiment does.
+
+---
+
+## Across categories: saturation points come from the prior (QA, 2026-11-29)
+
+Comparing the four planner models side by side shows a pattern no single category does. The
+saturation point is barely learned from the data. Estimates land between 0.61 and 1.88
+whatever the truth is (0.4 to 2.5), close to Meridian's default prior (centered on 0.8 [M4];
+90% range about 0.2 to 2.2).
+
+| Category | Search: true / estimated saturation point | Search: model's avg. cost ÷ true | TV: true / estimated saturation point | TV: model's avg. cost ÷ true |
+|---|---|---|---|---|
+| Financial services | 0.4 / 1.36 | 1.12 | 2.5 / 0.94 | 0.96 |
+| Healthcare (calibrated) | 0.5 / 0.73 | 2.17 | 2.0 / 1.88 | 1.04 |
+| Automotive | 0.5 / 1.10 | 1.69 | 2.2 / 1.64 | 0.92 |
+| Car insurance | 0.6 / 1.17 | 1.91 | 1.8 / 0.89 | 0.78 |
+
+- Search was set to saturate early in every category (an assumption, see each category's
+  table), and its saturation point is overestimated every time. A model that thinks search
+  saturates later reads the same observed response as a straighter curve, so it infers a
+  smaller total effect. Search's average cost comes out 1.1–2.2x the truth in all four.
+- TV was set to saturate late, and its estimate is pulled down every time. Its average-cost
+  error goes the other way but is small, except in car insurance (0.78x).
+- Across all 17 channels, the lower a channel's true saturation point, the more the model
+  overstates its average cost (correlation of the logs: −0.51).
+- Marginal cost is not more accurate in general: across all 17 channels its typical error is
+  about 32%, vs. about 20% for average cost. For search and TV it is closer in 5 of 8 cases.
+
+This is a cause of the paid search misses in healthcare and car insurance. It probably adds
+to the confounding with illness described for healthcare, and it is not a code error. In
+the QA, the simulator's code was checked line by line against the Meridian equations and units
+sourced above (normalized carryover, then saturation, with media scaled per person and by the
+channel's median), and the true values use the same definitions Meridian reports.
+The fixes that would be fair are a sourced prior for search's saturation point (none found
+yet) or experiments that pin down each channel's total effect, as in healthcare. Using the
+true values as priors would be cheating.
+
 ---
 
 ## Scenario planner (Phase 4)
@@ -707,8 +780,10 @@ draws. It never fits a model.
 
 - Marketing mix modeling finds correlations in historical data. It does not run experiments,
   so it can be fooled by things that move together (for example, spend rising during promotions).
-- Results depend on the model's priors and structural assumptions. Here those assumptions are
-  exactly right by construction. With real data they would not be.
+- Results depend on the model's priors and structural assumptions. Here the structure
+  (carryover and saturation equations) is exactly right by construction, but the priors are
+  Meridian's defaults, not the truth. Saturation points come mostly from those priors (see
+  "Across categories" above). With real data the structure would not be exact either.
 - Real data has measurement error, missing channels, and outside events. This simulation has
   only what we put in.
 
