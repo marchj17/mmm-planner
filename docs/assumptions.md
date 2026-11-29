@@ -342,6 +342,87 @@ drives about 24% of quotes. Full values are in `data/car_insurance/ground_truth.
 
 ---
 
+## Quick-service restaurants: Dunmarrow Burgers (regional burger chain)
+
+**Brand name check (2026-11-29):** web searches for "Dunmarrow" with burger, restaurant and
+company found no business by that name or a close one. Rejected candidates: "Marlowby" (close
+to the UK chain Marlowe's Burgers), "Kettlemoor" (close to Kettle Restaurants, a U.S. diner
+chain) and "Brackenford" (shares a prefix with the UK's Brack Burger). Dunmarrow Burgers is
+invented and is not meant to resemble any real chain.
+
+**Outcome:** guest transactions per week (in store, drive-thru and digital), by market.
+Ordinary simulated markets, like the bank, healthcare and automotive.
+
+**Departures from the brief's draft:** the draft says "high broadcast and social reach." For
+*local* quick-service advertising, BIA ranks mobile first, then PC/laptop (both digital), then
+direct mail, then broadcast TV [Q2], so digital gets the largest budget here and TV the second.
+Direct mail isn't one of the brief's seven channel types, so it's left out.
+
+### Markets and baseline demand
+
+| Parameter | Value | Label | Rationale |
+|---|---|---|---|
+| Total population, market spread | 6,000,000 across 10 markets; lognormal sd 0.6 | Assumption | Same footprint as the other categories. |
+| Baseline transactions | 7,000 per 100,000 people per week | Assumption | About 420,000 a week with no media: roughly 120 restaurants (one per 50,000 people) serving about 3,500 transactions a week each. Both figures are invented for scale. |
+| Market baseline differences, growth | lognormal sd 0.15; +2% a year | Assumption | As for the other categories. |
+| Monthly seasonality | Jan 0.896, Feb 0.976, Mar 1.015, Apr 1.010, May 1.041, Jun 1.048, Jul 1.023, Aug 1.027, Sep 0.990, Oct 0.986, Nov 0.981, Dec 1.006 (share of the year's average), smoothed week by week | Shape sourced [Q1]; applying it to burger-chain transactions is an assumption | U.S. sales at restaurants and other eating places, not seasonally adjusted, 2023–2025, divided by the days in each month (so February isn't low just for being short), each year scaled to its own average, then averaged. It covers full-service restaurants too, and it's dollar sales, so check-size changes are mixed in with traffic. |
+| Random noise | sd = 8% of expected transactions | Assumption | As for the bank, healthcare and car insurance, so the categories stay comparable. |
+
+### Non-media factors
+
+| Parameter | Value | Label | Rationale |
+|---|---|---|---|
+| Limited-time offers: timing | Four 5-week offers a year, starting in weeks 6, 17, 28 and 41 | Assumption | Quick-service chains run offers through the year; the exact calendar is invented. |
+| Limited-time offers: effect | +5% to baseline transactions | Range sourced [P1], [P2], [P3]; the 5% is an assumption | Placer.ai's weekly readings of chain offers range from +2.2% (McDonald's Big Arch launch week) and +2.5% (McDonald's $5 meal, week vs. its weekly average) to +3.8% (Burger King $5 meal, year over year) and +5.5% (Shamrock Shake, year over year). One-day value deals spiked much higher, and the bumps are often short-lived [P3]. |
+| Spend surge behind offers | TV x1.8, radio x1.5, social x1.4, online video x1.3; out-of-home x1.0 | Assumption | Chains advertise their offers. This ties spend to a demand bump, the confounding trap for this category. Billboards are booked in advance, so they don't surge. |
+| Competitor value deals | A rival's value promotion: 2 six-week windows a year per market, at random times; −4% to baseline transactions while it runs | Assumption | The 2024 value-meal promotions Placer.ai tracked [P1], [P2] drew traffic to the chains that ran them. How much a rival's deal costs Dunmarrow is invented. |
+
+### Channels
+
+| Channel | Annual spend | Cost per 1,000 impressions | Spend pattern | Label |
+|---|---|---|---|---|
+| TV | $2.6M | $25 | Flights about 4 weeks on, 2 off; x1.8 during offers | Rank sourced [Q2]; amount an assumption |
+| Radio | $0.23M | $12 | Flights about 4 weeks on, 4 off; x1.5 during offers | Ratio to TV sourced [Q3] |
+| Paid social | $2.6M | $9 | Always on; x1.4 during offers | Rank sourced [Q2]; amount an assumption |
+| Online video | $1.6M | $20 | Flights about 6 weeks on, 2 off; x1.3 during offers | Rank sourced [Q2]; amount an assumption |
+| Out-of-home | $0.8M | $5 | Long blocks, about 12 weeks on, 4 off | Assumption (no source found) |
+
+- **Digital vs. TV:** BIA's 2024 local forecast puts quick-service restaurants at $5.0B of
+  local advertising and ranks mobile, then PC/laptop, then direct mail, then broadcast TV
+  [Q2]. It gives the order, not shares. Here digital (social + online video) gets $4.2M and
+  TV $2.6M.
+- **Radio:** quick-service traditional spend splits about 92% TV, 8% AM/FM radio, per Vivvix
+  as reported by Radio Ink [Q3]. The article doesn't state the year or say exactly what the
+  92% is a share of; it's read here as TV + radio only. Radio is 8% of TV + radio here. That
+  makes radio tiny (about 0.4% of transactions), so the model should learn almost nothing
+  about it: a realistic limit worth showing.
+- **Out-of-home:** John's choice to include it. No source was found for its share; the budget
+  is an assumption.
+- **Total:** $7.8M a year. An assumption; no source was used for a regional chain's budget.
+- CPMs are the same as in the other categories.
+
+### True channel effects
+
+| Channel | Weekly carryover (decay) | Decay label | Saturation point (`true_ec`) | True average cost per transaction |
+|---|---|---|---|---|
+| TV | 0.50 | Within sourced range [R1] | 2.0 | $1.80 |
+| Radio | 0.30 | Within sourced range [R1] | 0.9 | $2.00 |
+| Paid social | 0.20 | Within sourced range [R1] | 1.0 | $2.20 |
+| Online video | 0.30 | Within sourced range [R1] | 1.0 | $2.80 |
+| Out-of-home | 0.30 | Within sourced range [R1] | 0.6 | $3.20 |
+
+Saturation points and costs are **assumptions**, set the same way as in the earlier categories
+(TV saturates late, out-of-home early). They were not changed to suit the model after the
+saturation-prior finding ("Across categories" below).
+
+**Resulting numbers (from the simulation, not inputs):** average / marginal cost per
+transaction: TV $1.80 / $2.56, radio $2.00 / $3.77, paid social $2.20 / $4.51, online video
+$2.80 / $5.30, out-of-home $3.20 / $8.31. Media drives about 13% of transactions, less than
+in the other categories (21–24%). TV is cheapest both on average and at the margin. Full
+values are in `data/quick_service_restaurants/ground_truth.json`.
+
+---
+
 ## Model fitting (Phase 2): financial services
 
 The model is fit with `src/fit_model.py` in a GitHub Codespace (2-core CPU, Python 3.12),
@@ -878,3 +959,21 @@ draws. It never fits a model.
 - **[M12]** Google Meridian 2.2.0 source code, `meridian/constants.py`
   (`DEFAULT_CONFIDENCE_LEVEL = 0.9`).
   https://github.com/google/meridian/blob/v2.2.0/meridian/constants.py (accessed 2026-11-19)
+- **[Q1]** U.S. Census Bureau, "Retail Sales: Restaurants and Other Eating Places"
+  (MRTSSM7225USN), monthly, not seasonally adjusted, millions of dollars, Monthly Retail Trade
+  and Food Services release, via FRED (last updated 2026-11-17).
+  https://fred.stlouisfed.org/series/MRTSSM7225USN (accessed 2026-11-29)
+- **[Q2]** BIA Advisory Services, "2024 U.S. Local Ad Forecast: Category and Vertical Spending
+  by Media," April 2024 (Quick Service Restaurants/Fast Foods: $5.0B of local advertising in
+  2024; media ranker: mobile, then PC/laptop, direct mail, TV OTA).
+  https://www.bia.com/wp-content/uploads/BIA-Vertical-Local-Ad-Spend-Analysis-Report-April-2024.pdf (accessed 2026-11-29)
+- **[Q3]** Radio Ink, "Radio Advertising Feeds Fast Food Restaurant Success," March 19, 2024
+  ("92% allocated to TV and only 8% to AM/FM radio," per Vivvix; year and base not stated).
+  https://radioink.com/2024/03/19/radio-advertising-feeds-fast-food-restaurant-success/ (accessed 2026-11-29)
+- **[P1]** Placer.ai, "Limited Time Offers: Price Wars Boost Visits," July 11, 2024.
+  https://www.placer.ai/anchor/articles/limited-time-offers-price-wars-boost-visits (accessed 2026-11-29)
+- **[P2]** Placer.ai, "Limited Time Only: The Trend Continues," August 15, 2024.
+  https://www.placer.ai/anchor/articles/limited-time-only-the-trend-continues (accessed 2026-11-29)
+- **[P3]** Restaurant Dive, "McDonald's Big Arch Burger drives only mild traffic boost," March
+  23, 2026 (Placer.ai data).
+  https://www.restaurantdive.com/news/mcdonalds-big-arch-burger-traffic-impact-placerai/815397/ (accessed 2026-11-29)

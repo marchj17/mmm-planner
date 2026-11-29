@@ -645,8 +645,8 @@ def main():
     print(f"{'Channel':<22}{'Annual spend':>14}{'Avg cost':>11}{'Marginal cost':>15}")
     for t in truth["channels"].values():
         print(f"{t['label']:<22}{t['annual_spend']:>14,.0f}"
-              f"{t['average_cost_per_incremental_outcome']:>11,.0f}"
-              f"{t['marginal_cost_per_incremental_outcome']:>15,.0f}")
+              f"{t['average_cost_per_incremental_outcome']:>11,.2f}"   # cents: some costs are ~$2
+              f"{t['marginal_cost_per_incremental_outcome']:>15,.2f}")
     print(f"Wrote data to {data_dir} and charts to {fig_dir}")
 
 

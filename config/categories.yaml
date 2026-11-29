@@ -429,12 +429,111 @@ categories:
         true_cost_per_outcome: 220
 
   quick_service_restaurants:
-    status: draft
+    status: active
     label: "Quick-service restaurants"
+    brand: "Dunmarrow Burgers"         # fictional; name check in docs/assumptions.md
     brand_type: "Regional burger chain"
-    outcome: "transactions"
-    draft_channels: [tv, radio, paid_social, online_video, out_of_home]
-    notes: "High broadcast and social reach; short-lived limited-time offers."
+    outcome: "transactions"            # guest transactions: in store, drive-thru and digital
+    outcome_label: "Transactions"
+    outcome_unit: "transaction"
+    random_seed: 20261129
+
+    geos:
+      total_population: 6000000
+      size_spread: 0.6
+
+    baseline:
+      weekly_rate_per_100k: 7000       # transactions per 100k people per week, no media
+      geo_spread: 0.15
+      trend_per_year: 0.02
+      # U.S. restaurant sales per day by month, as a share of the year's average
+      # (Census via FRED MRTSSM7225USN, 2023-2025). See docs/assumptions.md.
+      monthly_index: [0.896, 0.976, 1.015, 1.010, 1.041, 1.048, 1.023, 1.027, 0.990, 0.986, 0.981, 1.006]
+      seasonal_bumps: []
+      noise_cv: 0.08
+
+    controls:
+      limited_time_offer:              # Dunmarrow's own limited-time menu offers, every market
+        type: national_windows
+        label: "Limited-time offer"
+        windows:                       # week of year
+          - {start_week: 6, length: 5}
+          - {start_week: 17, length: 5}
+          - {start_week: 28, length: 5}
+          - {start_week: 41, length: 5}
+        effect: 0.05                   # +5% to baseline transactions while it runs
+      competitor_value_deal:           # a rival's value-meal promotion, market by market
+        type: market_windows
+        label: "Competitor value deal"
+        windows_per_year: 2
+        length: 6
+        effect: -0.04
+    spend_driver: limited_time_offer   # TV, radio and digital surge behind each offer
+
+    channels:                          # digital > TV > radio (BIA, Vivvix); see docs
+      tv:
+        label: "TV"
+        annual_spend: 2600000
+        cpm: 25
+        pattern: flighted
+        flight_on_weeks: 4
+        flight_off_weeks: 2
+        geo_spread: 0.35
+        weekly_noise: 0.20
+        driver_spend_boost: 1.80       # heavy-up behind each offer
+        true_decay: 0.50
+        true_ec: 2.0
+        true_cost_per_outcome: 1.80
+      radio:
+        label: "Radio"
+        annual_spend: 230000
+        cpm: 12
+        pattern: flighted
+        flight_on_weeks: 4
+        flight_off_weeks: 4
+        geo_spread: 0.35
+        weekly_noise: 0.20
+        driver_spend_boost: 1.50
+        true_decay: 0.30
+        true_ec: 0.9
+        true_cost_per_outcome: 2.00
+      paid_social:
+        label: "Paid social"
+        annual_spend: 2600000
+        cpm: 9
+        pattern: always_on
+        geo_spread: 0.30
+        weekly_noise: 0.25
+        driver_spend_boost: 1.40
+        true_decay: 0.20
+        true_ec: 1.0
+        true_cost_per_outcome: 2.20
+      online_video:
+        label: "Online video"
+        annual_spend: 1600000
+        cpm: 20
+        pattern: flighted
+        flight_on_weeks: 6
+        flight_off_weeks: 2
+        geo_spread: 0.30
+        weekly_noise: 0.20
+        driver_spend_boost: 1.30
+        true_decay: 0.30
+        true_ec: 1.0
+        true_cost_per_outcome: 2.80
+      out_of_home:
+        label: "Out-of-home"
+        annual_spend: 800000
+        cpm: 5
+        pattern: flighted              # billboard boards are bought in long blocks
+        flight_on_weeks: 12
+        flight_off_weeks: 4
+        geo_spread: 0.40
+        weekly_noise: 0.10
+        driver_spend_boost: 1.0        # booked in advance, so no surge behind offers
+        true_decay: 0.30
+        true_ec: 0.6
+        true_cost_per_outcome: 3.20
 
   retail:
     status: draft

@@ -1,0 +1,103 @@
+{
+  "category": "quick_service_restaurants",
+  "brand": "Dunmarrow Burgers",
+  "outcome": "transactions",
+  "random_seed": 20261129,
+  "n_weeks": 156,
+  "n_geos": 10,
+  "max_lag": 8,
+  "notes": [
+    "Simulated data. Not real company data.",
+    "Incremental outcome = expected outcome with the channel minus without it, over the simulated period (carryover past the last week is not counted).",
+    "Average cost = total spend / incremental outcome. Marginal cost = cost of one more incremental outcome at current spend (from a 1% spend increase).",
+    "true_ec is in Meridian's units: adstocked weekly impressions per person divided by the channel's median weekly impressions per person."
+  ],
+  "totals": {
+    "expected_outcome": 79989721.6,
+    "media_driven_outcome": 10688073.6,
+    "media_share_of_outcome": 0.1336,
+    "kpi_per_person_sd": 0.014361871282086807
+  },
+  "channels": {
+    "tv": {
+      "label": "TV",
+      "true_decay": 0.5,
+      "true_ec": 2.0,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.019152699303664117,
+      "effect_in_meridian_kpi_scale": 1.3335796518071281,
+      "median_weekly_impressions_per_person": 0.47297007506887234,
+      "total_spend": 7800000.04,
+      "annual_spend": 2600000.01,
+      "incremental_outcome": 4333333.4,
+      "average_cost_per_incremental_outcome": 1.8,
+      "marginal_cost_per_incremental_outcome": 2.56,
+      "share_of_total_outcome": 0.0542,
+      "share_of_media_outcome": 0.4054
+    },
+    "radio": {
+      "label": "Radio",
+      "true_decay": 0.3,
+      "true_ec": 0.9,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.0012399239254764977,
+      "effect_in_meridian_kpi_scale": 0.08633442683914198,
+      "median_weekly_impressions_per_person": 0.11449541554665824,
+      "total_spend": 689999.93,
+      "annual_spend": 229999.98,
+      "incremental_outcome": 345000.0,
+      "average_cost_per_incremental_outcome": 2.0,
+      "marginal_cost_per_incremental_outcome": 3.77,
+      "share_of_total_outcome": 0.0043,
+      "share_of_media_outcome": 0.0323
+    },
+    "paid_social": {
+      "label": "Paid social",
+      "true_decay": 0.2,
+      "true_ec": 1.0,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.007703223521045549,
+      "effect_in_meridian_kpi_scale": 0.536366283316686,
+      "median_weekly_impressions_per_person": 0.8883372163462013,
+      "total_spend": 7799999.92,
+      "annual_spend": 2599999.97,
+      "incremental_outcome": 3545454.5,
+      "average_cost_per_incremental_outcome": 2.2,
+      "marginal_cost_per_incremental_outcome": 4.51,
+      "share_of_total_outcome": 0.0443,
+      "share_of_media_outcome": 0.3317
+    },
+    "online_video": {
+      "label": "Online video",
+      "true_decay": 0.3,
+      "true_ec": 1.0,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.004562000857762316,
+      "effect_in_meridian_kpi_scale": 0.3176466888024809,
+      "median_weekly_impressions_per_person": 0.32557632587101004,
+      "total_spend": 4800000.03,
+      "annual_spend": 1600000.01,
+      "incremental_outcome": 1714285.7,
+      "average_cost_per_incremental_outcome": 2.8,
+      "marginal_cost_per_incremental_outcome": 5.3,
+      "share_of_total_outcome": 0.0214,
+      "share_of_media_outcome": 0.1604
+    },
+    "out_of_home": {
+      "label": "Out-of-home",
+      "true_decay": 0.3,
+      "true_ec": 0.6,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.0015909157786657988,
+      "effect_in_meridian_kpi_scale": 0.11077357173156865,
+      "median_weekly_impressions_per_person": 0.5956972461399614,
+      "total_spend": 2400000.07,
+      "annual_spend": 800000.02,
+      "incremental_outcome": 750000.0,
+      "average_cost_per_incremental_outcome": 3.2,
+      "marginal_cost_per_incremental_outcome": 8.31,
+      "share_of_total_outcome": 0.0094,
+      "share_of_media_outcome": 0.0702
+    }
+  }
+}
