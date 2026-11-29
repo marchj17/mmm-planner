@@ -208,8 +208,8 @@ def build_input_data(cfg, df, controls):
     """Turn the simulated CSV into Meridian's input format."""
     channels = list(cfg["channels"])
     builder = data_frame_input_data_builder.DataFrameInputDataBuilder(
-        # The outcome is a count of accounts, not revenue.
-        kpi_type="non_revenue",
+        # Most categories count things (accounts, quotes); retail's outcome is sales dollars.
+        kpi_type=cfg.get("kpi_type", "non_revenue"),
         default_kpi_column=cfg["outcome"],
     )
     builder = (
@@ -433,11 +433,19 @@ def main():
     print(f"CPU cores on this machine: {os.cpu_count()}")
 
     input_data = build_input_data(cfg, df, controls)
-    # Default settings unless --calibrate. Because the outcome isn't revenue,
+    # Default settings unless --calibrate. When the outcome isn't revenue,
     # Meridian's default prior expects paid media to drive about 40% of the
-    # outcome (standard deviation 20%).
+    # outcome (standard deviation 20%). For revenue, each channel's ROI prior is
+    # LogNormal(0.2, 0.9) (prior_distribution.py, v2.2.0).
     spec_kwargs = {"enable_aks": args.aks}
-    priors_note = "Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)"
+    if cfg.get("kpi_type") == "revenue":
+        priors_note = ("Meridian defaults (revenue outcome: ROI prior LogNormal(0.2, 0.9) "
+                       "on every channel, median $1.22 of sales per $1)")
+    else:
+        priors_note = "Meridian defaults (total paid media contribution prior: mean 40%, sd 20%)"
+    if args.calibrate and cfg.get("kpi_type") == "revenue":
+        # calibrated_roi_prior rebuilds the count-outcome default for untested channels.
+        raise SystemExit("--calibrate isn't set up for revenue outcomes yet.")
     if args.calibrate:
         tests_path = PROJECT_ROOT / "data" / args.category / "lift_tests.json"
         if not tests_path.exists():

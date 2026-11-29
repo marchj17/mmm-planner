@@ -1,0 +1,103 @@
+{
+  "category": "retail",
+  "brand": "Larkhollow Home",
+  "outcome": "sales",
+  "random_seed": 20261130,
+  "n_weeks": 156,
+  "n_geos": 10,
+  "max_lag": 8,
+  "notes": [
+    "Simulated data. Not real company data.",
+    "Incremental outcome = expected outcome with the channel minus without it, over the simulated period (carryover past the last week is not counted).",
+    "Average cost = total spend / incremental outcome. Marginal cost = cost of one more incremental outcome at current spend (from a 1% spend increase).",
+    "true_ec is in Meridian's units: adstocked weekly impressions per person divided by the channel's median weekly impressions per person."
+  ],
+  "totals": {
+    "expected_outcome": 765854375.8,
+    "media_driven_outcome": 64457578.5,
+    "media_share_of_outcome": 0.0842,
+    "kpi_per_person_sd": 0.13619101204711692
+  },
+  "channels": {
+    "tv": {
+      "label": "TV",
+      "true_decay": 0.5,
+      "true_ec": 2.0,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.1029601575838201,
+      "effect_in_meridian_kpi_scale": 0.7559981825247014,
+      "median_weekly_impressions_per_person": 0.589782335634742,
+      "total_spend": 8999999.82,
+      "annual_spend": 2999999.94,
+      "incremental_outcome": 21428571.0,
+      "average_cost_per_incremental_outcome": 0.42,
+      "marginal_cost_per_incremental_outcome": 0.6,
+      "share_of_total_outcome": 0.028,
+      "share_of_media_outcome": 0.3324
+    },
+    "paid_search": {
+      "label": "Paid search",
+      "true_decay": 0.1,
+      "true_ec": 0.5,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.03868304208867151,
+      "effect_in_meridian_kpi_scale": 0.2840352054604649,
+      "median_weekly_impressions_per_person": 0.14507276505445743,
+      "total_spend": 6000000.01,
+      "annual_spend": 2000000.0,
+      "incremental_outcome": 24000000.0,
+      "average_cost_per_incremental_outcome": 0.25,
+      "marginal_cost_per_incremental_outcome": 0.77,
+      "share_of_total_outcome": 0.0313,
+      "share_of_media_outcome": 0.3723
+    },
+    "paid_social": {
+      "label": "Paid social",
+      "true_decay": 0.2,
+      "true_ec": 1.0,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.019665623608199304,
+      "effect_in_meridian_kpi_scale": 0.14439736743710918,
+      "median_weekly_impressions_per_person": 0.4606237229771321,
+      "total_spend": 4199999.98,
+      "annual_spend": 1399999.99,
+      "incremental_outcome": 9333333.3,
+      "average_cost_per_incremental_outcome": 0.45,
+      "marginal_cost_per_incremental_outcome": 0.94,
+      "share_of_total_outcome": 0.0122,
+      "share_of_media_outcome": 0.1448
+    },
+    "programmatic_display": {
+      "label": "Programmatic display",
+      "true_decay": 0.15,
+      "true_ec": 1.2,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.008906549196274798,
+      "effect_in_meridian_kpi_scale": 0.06539748154007013,
+      "median_weekly_impressions_per_person": 0.6556033063846347,
+      "total_spend": 2699999.91,
+      "annual_spend": 899999.97,
+      "incremental_outcome": 3802816.8,
+      "average_cost_per_incremental_outcome": 0.71,
+      "marginal_cost_per_incremental_outcome": 1.37,
+      "share_of_total_outcome": 0.005,
+      "share_of_media_outcome": 0.059
+    },
+    "online_video": {
+      "label": "Online video",
+      "true_decay": 0.3,
+      "true_ec": 1.0,
+      "true_slope": 1.0,
+      "effect_per_person_at_full_saturation": 0.01506729695452731,
+      "effect_in_meridian_kpi_scale": 0.11063356331704619,
+      "median_weekly_impressions_per_person": 0.19931286734446452,
+      "total_spend": 3300000.16,
+      "annual_spend": 1100000.05,
+      "incremental_outcome": 5892857.4,
+      "average_cost_per_incremental_outcome": 0.56,
+      "marginal_cost_per_incremental_outcome": 1.11,
+      "share_of_total_outcome": 0.0077,
+      "share_of_media_outcome": 0.0914
+    }
+  }
+}

@@ -537,12 +537,109 @@ categories:
         true_cost_per_outcome: 3.20
 
   retail:
-    status: draft
+    status: active
     label: "Retail (omnichannel)"
+    brand: "Larkhollow Home"           # fictional; name check in docs/assumptions.md
     brand_type: "Home goods retailer"
-    outcome: "online_and_in_store_sales"
-    draft_channels: [tv, paid_search, paid_social, programmatic_display, online_video]
-    notes: "Strong Q4 holiday peak; heavy promotions."
+    outcome: "sales"                   # online + in-store sales, in dollars
+    outcome_label: "Sales ($)"
+    outcome_unit: "sales dollar"
+    kpi_type: revenue                  # the outcome is money; every other category counts things
+    random_seed: 20261130
+
+    geos:
+      total_population: 6000000
+      size_spread: 0.6
+
+    baseline:
+      weekly_rate_per_100k: 70000      # sales dollars per 100k people per week, no media
+      geo_spread: 0.15
+      trend_per_year: 0.02
+      # U.S. furniture and home furnishings store sales per day by month, as a share of
+      # the year's average (Census via FRED MRTSSM442USN, 2023-2025). See docs/assumptions.md.
+      monthly_index: [0.919, 1.002, 1.008, 0.979, 1.005, 0.992, 0.988, 1.020, 0.993, 0.960, 1.087, 1.047]
+      seasonal_bumps: []
+      noise_cv: 0.08
+
+    controls:
+      sales_event:                     # Larkhollow's own holiday-weekend sales, every market
+        type: national_windows
+        label: "Sales event"
+        windows:                       # week of year
+          - {start_week: 7, length: 2}   # Presidents' Day
+          - {start_week: 21, length: 2}  # Memorial Day
+          - {start_week: 26, length: 2}  # Fourth of July
+          - {start_week: 35, length: 2}  # Labor Day
+          - {start_week: 47, length: 2}  # Black Friday through Cyber Monday
+        effect: 0.10                   # +10% to baseline sales while it runs
+      local_home_sales:                # existing-home sales in each market vs. normal
+        type: market_drift
+        label: "Local home sales (vs. normal)"
+        sd: 0.10                       # typically 10% above or below normal
+        half_life_weeks: 26            # moves over months, not weeks
+        effect: 0.5                    # sales move half as much as home sales (Zelman); see docs
+    spend_driver: sales_event          # every channel surges behind each sales event
+
+    channels:                          # TV is the largest single channel (BIA); see docs
+      tv:
+        label: "TV"
+        annual_spend: 3000000
+        cpm: 25
+        pattern: flighted
+        flight_on_weeks: 4
+        flight_off_weeks: 3
+        geo_spread: 0.35
+        weekly_noise: 0.20
+        driver_spend_boost: 1.80       # heavy-up behind each sales event
+        true_decay: 0.50
+        true_ec: 2.0
+        true_cost_per_outcome: 0.42    # $0.42 per sales dollar = $2.40 of sales per $1
+      paid_search:
+        label: "Paid search"
+        annual_spend: 2000000
+        cpm: 40
+        pattern: demand_following
+        geo_spread: 0.30
+        weekly_noise: 0.15
+        driver_spend_boost: 1.50
+        true_decay: 0.10
+        true_ec: 0.5
+        true_cost_per_outcome: 0.25    # $4.00 of sales per $1
+      paid_social:
+        label: "Paid social"
+        annual_spend: 1400000
+        cpm: 9
+        pattern: always_on
+        geo_spread: 0.30
+        weekly_noise: 0.25
+        driver_spend_boost: 1.50
+        true_decay: 0.20
+        true_ec: 1.0
+        true_cost_per_outcome: 0.45    # $2.20 of sales per $1 (rounded)
+      programmatic_display:
+        label: "Programmatic display"
+        annual_spend: 900000
+        cpm: 4
+        pattern: always_on
+        geo_spread: 0.30
+        weekly_noise: 0.25
+        driver_spend_boost: 1.40
+        true_decay: 0.15
+        true_ec: 1.2
+        true_cost_per_outcome: 0.71    # $1.40 of sales per $1
+      online_video:
+        label: "Online video"
+        annual_spend: 1100000
+        cpm: 20
+        pattern: flighted
+        flight_on_weeks: 6
+        flight_off_weeks: 2
+        geo_spread: 0.30
+        weekly_noise: 0.20
+        driver_spend_boost: 1.30
+        true_decay: 0.30
+        true_ec: 1.0
+        true_cost_per_outcome: 0.56    # $1.80 of sales per $1
 
   higher_education:
     status: draft

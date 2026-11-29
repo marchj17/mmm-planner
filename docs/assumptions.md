@@ -30,7 +30,7 @@ All data in this project is simulated. No real company spend or sales data is us
 | Random seed | 20261117 by default; a category can set its own (healthcare: 20261121) | n/a | Makes each dataset reproducible: rerunning the script gives identical data. Separate seeds give each category its own markets. |
 | Fixed market sizes (optional) | A category can give each market's share of the population instead of random sizes | n/a | Lets car insurance mimic one state's market mix. |
 | Monthly seasonality (optional) | A category can give 12 monthly values; the simulator draws a smooth weekly curve through the middle of each month | n/a | Lets a category use a sourced monthly pattern (automotive does). |
-| Non-media factors | Each is one of four shapes: the same weeks in every market, short random windows by market, a lasting change from an opening week, or a yearly wave that varies by season and market. Each raises or lowers baseline demand by its `effect` when at 1.0. | Assumption | Covers promotions, competitor events and illness-type demand swings. The shapes and sizes are invented. |
+| Non-media factors | Each is one of five shapes: the same weeks in every market, short random windows by market, a lasting change from an opening week, a yearly wave that varies by season and market, or a slow random drift by market (added for retail). Each raises or lowers baseline demand by its `effect` when at 1.0. | Assumption | Covers promotions, competitor events, illness-type demand swings and local economic conditions. The shapes and sizes are invented. |
 | Spending that follows a factor | A channel's `driver_spend_boost` raises its spend when the category's `spend_driver` factor is high | Assumption | Advertisers often spend more when demand is up. Spend and demand then move together, which is a realistic trap for the model. |
 
 ## Financial services: Quillmont Bank (regional bank)
@@ -420,6 +420,101 @@ transaction: TV $1.80 / $2.56, radio $2.00 / $3.77, paid social $2.20 / $4.51, o
 $2.80 / $5.30, out-of-home $3.20 / $8.31. Media drives about 13% of transactions, less than
 in the other categories (21–24%). TV is cheapest both on average and at the margin. Full
 values are in `data/quick_service_restaurants/ground_truth.json`.
+
+---
+
+## Retail (omnichannel): Larkhollow Home (home goods retailer)
+
+**Brand name check (2026-11-29):** a web search for "Larkhollow" with home found no business
+by that name, only unrelated street and subdivision names (Lark Hill, Larkwood). Rejected
+candidate: "Corvale" (close to Corvallis and to CorLiving, a furniture brand). "Tessbury" was
+also clear and was offered as the alternative. Larkhollow Home is invented and is not meant to
+resemble any real retailer.
+
+**Outcome: sales dollars, online + in-store (John's choice).** This is the first category whose
+outcome is money rather than a count. Meridian treats revenue differently (`kpi_type: revenue`):
+
+| Item | Value | Label | Rationale |
+|---|---|---|---|
+| Default ROI prior | LogNormal(0.2, 0.9) on every channel: median $1.22 of sales per $1, 90% range about $0.28–5.37 | Sourced (Meridian 2.2.0 `prior_distribution.py`) | With a count outcome, Meridian instead gives every channel one shared prior sized so media drives about 40% of the outcome. So retail's priors aren't set the same way as the other six categories'. That's what an analyst using the defaults would get. |
+| "Cost per outcome" in the data and validation | Dollars of spend per dollar of extra sales (e.g., $0.42 = $2.40 of sales per $1 spent) | n/a | Keeps the simulator and validation math unchanged. The planner and validation will need wording for return per dollar before this category is shown. |
+| Lift-test calibration | Not set up for revenue yet; `fit_model.py --calibrate` stops with a message | n/a | The calibration code rebuilds the count-outcome default for untested channels, which would be wrong here. |
+
+**Departures from the brief's draft:**
+- *"Strong Q4 holiday peak":* not supported for this kind of store. Census sales at furniture and
+  home furnishings stores run 8.7% above the year's daily average in November and 4.7% in
+  December, with the low point in January (−8.1%) [S1]. That's a modest peak, and the data uses
+  it as is. Bigger holiday spikes in the simulated data come from Larkhollow's own sales events.
+- *Channel mix:* for local furniture-store advertising, BIA ranks direct mail first, then
+  broadcast TV, then PC/laptop, then mobile ($4.4B in 2024) [Q2]. Direct mail isn't one of the
+  brief's seven channel types, so it's left out, and TV is the largest single channel here.
+
+### Markets and baseline demand
+
+| Parameter | Value | Label | Rationale |
+|---|---|---|---|
+| Total population, market spread | 6,000,000 across 10 markets; lognormal sd 0.6 | Assumption | Same footprint as the other categories. Ordinary simulated markets. |
+| Baseline sales | $70,000 per 100,000 people per week | Assumption | About $4.2M a week, or roughly $255M a year with media, seasonality and factors included. Invented for scale. |
+| Market baseline differences, growth | lognormal sd 0.15; +2% a year | Assumption | As for the other categories. |
+| Monthly seasonality | Jan 0.919, Feb 1.002, Mar 1.008, Apr 0.979, May 1.005, Jun 0.992, Jul 0.988, Aug 1.020, Sep 0.993, Oct 0.960, Nov 1.087, Dec 1.047 (share of the year's average), smoothed week by week | Shape sourced [S1]; applying it to one retailer is an assumption | U.S. sales at furniture and home furnishings stores, not seasonally adjusted, 2023–2025, divided by the days in each month, each year scaled to its own average, then averaged (same method as restaurants). The narrower "home furnishings stores" series stopped in September 2020, so the combined series is used. It counts store-based retailers; online-only sellers aren't in it. |
+| Random noise | sd = 8% of expected sales | Assumption | As for most other categories, so they stay comparable. |
+
+### Non-media factors
+
+| Parameter | Value | Label | Rationale |
+|---|---|---|---|
+| Sales events: timing | Five 2-week events a year: Presidents' Day (week 7), Memorial Day (21), Fourth of July (26), Labor Day (35), Black Friday through Cyber Monday (47) | Assumption | Holiday-weekend sales are common in home furnishings retail; the exact calendar is invented. |
+| Sales events: effect | +10% to baseline sales while one runs | Assumption | No source found for the size. The national November bump [S1] already includes the industry's Black Friday; this is Larkhollow's own event on top. |
+| Spend surge behind events | TV x1.8, search x1.5, social x1.5, display x1.4, online video x1.3 | Assumption | Retailers advertise their sales. Spend and demand rise together, the confounding trap for this category. |
+| Local home sales | Each market's existing-home sales drift above and below normal: sd 10%, half-life 26 weeks, markets independent | Assumption | Housing turnover differs by market and moves over months. The size and speed are invented. A real model would use a published local index instead. |
+| Local home sales: effect | Sales change 0.5% for each 1% change in local home sales | Ratio sourced [Z1]; the 0.5 is an assumption | Zelman & Associates: in years when existing-home sales rose a median 9%, furniture units rose 5% (about 0.55); years when furniture units fell more than 4% saw home sales fall a median 11%. Those are national, yearly, correlational figures for furniture, not a measured local effect for home goods. |
+
+The simulator gained a fifth factor shape for this (`market_drift` in `src/simulate.py`). The
+existing categories regenerate byte for byte identical.
+
+### Channels
+
+| Channel | Annual spend | Cost per 1,000 impressions | Spend pattern | Label |
+|---|---|---|---|---|
+| TV | $3.0M | $25 | Flights about 4 weeks on, 3 off; x1.8 during events | Rank sourced [Q2]; amount an assumption |
+| Paid search | $2.0M | $40 | Follows demand; x1.5 during events | Assumption |
+| Paid social | $1.4M | $9 | Always on; x1.5 during events | Assumption |
+| Programmatic display | $0.9M | $4 | Always on; x1.4 during events | Assumption |
+| Online video | $1.1M | $20 | Flights about 6 weeks on, 2 off; x1.3 during events | Assumption |
+
+- **Budget size:** Schonfeld & Associates' 2023 ratios put advertising at 5.86% of sales for
+  home furniture, furnishings and equipment stores (fiscal 2022, weighted by company sales) and
+  3.70% for furniture stores alone [S2]. Their advertising figure covers all marketing,
+  including direct mail, point-of-purchase and production. Spending roughly half of that on
+  these five media channels is an assumption: $8.4M a year, 3.3% of simulated sales.
+- **Split:** TV gets the most of any single channel, following BIA's rank [Q2], and the four
+  digital channels together get more than TV. The amounts are assumptions.
+- CPMs are the same as in the other categories.
+
+### True channel effects
+
+| Channel | Weekly carryover (decay) | Decay label | Saturation point (`true_ec`) | True average return (sales per $1) | Same as cost per sales dollar |
+|---|---|---|---|---|---|
+| TV | 0.50 | Within sourced range [R1] | 2.0 | $2.40 | $0.42 |
+| Paid search | 0.10 | Within sourced range [R1] | 0.5 | $4.00 | $0.25 |
+| Paid social | 0.20 | Within sourced range [R1] | 1.0 | $2.20 | $0.45 |
+| Programmatic display | 0.15 | Within sourced range [R1] | 1.2 | $1.40 | $0.71 |
+| Online video | 0.30 | Within sourced range [R1] | 1.0 | $1.80 | $0.56 |
+
+Returns and saturation points are **assumptions**, set the same way as in the earlier
+categories: search has the highest average return but saturates early, TV saturates late, and
+display is the weakest. They were not chosen to suit the model. All five average returns fall
+inside the 90% range of Meridian's default revenue prior, but all five sit above its median
+($1.22; the lowest is display's $1.40), so the prior pulls the estimates down somewhat.
+
+**Resulting numbers (from the simulation, not inputs):** average / marginal cost per sales
+dollar: TV $0.42 / $0.60, paid search $0.25 / $0.77, paid social $0.45 / $0.94, programmatic
+display $0.71 / $1.37, online video $0.56 / $1.11. In return-per-dollar terms, the next dollar
+returns $1.67 on TV, $1.30 on search, $1.06 on social, $0.90 on video and $0.73 on display.
+TV is the cheapest next dollar; search is the best on average but already past its steep part.
+Media drives 8.4% of sales, less than any other category (restaurants 13%, others 21–24%), so
+the model has the least signal to work with here. Display drives only 0.5% of sales and will
+be hard to learn. Full values are in `data/retail/ground_truth.json`.
 
 ---
 
@@ -1025,3 +1120,14 @@ draws. It never fits a model.
 - **[P3]** Restaurant Dive, "McDonald's Big Arch Burger drives only mild traffic boost," March
   23, 2026 (Placer.ai data).
   https://www.restaurantdive.com/news/mcdonalds-big-arch-burger-traffic-impact-placerai/815397/ (accessed 2026-11-29)
+- **[S1]** U.S. Census Bureau, "Retail Sales: Furniture and Home Furnishings Stores"
+  (MRTSSM442USN), monthly, millions of dollars, not seasonally adjusted, via FRED (last updated
+  2026-11-17). https://fred.stlouisfed.org/series/MRTSSM442USN (accessed 2026-11-29)
+- **[S2]** Schonfeld & Associates, "Advertising Ratios & Budgets, 2023," as published by the
+  Radio Advertising Bureau ("2023 Ad To Sales"): SIC 5700, retail home furniture, furnishings &
+  equipment stores, ad dollars 5.86% of sales; SIC 5712, furniture stores, 3.70% (fiscal 2022).
+  https://www.rab.com/unusual/pdfs/june2024/2023%20Ad%20To%20Sales.pdf (accessed 2026-11-29)
+- **[Z1]** Zelman & Associates (Marius Morar), "Furniture Demand Faces the Elasticity Test, but
+  Housing Turnover and Home Price Appreciation Hold the Key," February 13, 2026 (PCE furniture
+  units; NAR existing-home sales).
+  https://www.zelmanassociates.com/resources/zelman-insights/2026-02-(1)/furniture-demand-faces-the-elasticity-test,-but-ho (accessed 2026-11-29)

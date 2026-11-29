@@ -182,7 +182,23 @@ def market_wave(week_of_year, n_geos, n_weeks, settings, rng):
     return wave * market_intensity[:, None]
 
 
-CONTROL_TYPES = ("national_windows", "market_windows", "market_step", "market_wave")
+def market_drift(n_geos, n_weeks, settings, rng):
+    """A slow up-and-down in each market (e.g., local home sales vs. normal).
+
+    Each market follows its own smooth random path (an AR(1) series) that loses
+    half of any shock in `half_life_weeks`, with standard deviation `sd`
+    (0.10 = typically 10% above or below normal). Markets move independently.
+    """
+    rho = 0.5 ** (1 / settings["half_life_weeks"])
+    path = np.zeros((n_geos, n_weeks))
+    path[:, 0] = rng.normal(0.0, 1.0, n_geos)
+    for t in range(1, n_weeks):
+        path[:, t] = rho * path[:, t - 1] + np.sqrt(1 - rho ** 2) * rng.normal(0.0, 1.0, n_geos)
+    return settings["sd"] * path
+
+
+CONTROL_TYPES = ("national_windows", "market_windows", "market_step", "market_wave",
+                 "market_drift")
 
 
 def make_controls(cfg, week_of_year, n_geos, n_weeks, rng):
@@ -198,6 +214,8 @@ def make_controls(cfg, week_of_year, n_geos, n_weeks, rng):
             values = market_step_flags(n_geos, n_weeks, spec, rng)
         elif kind == "market_wave":
             values = market_wave(week_of_year, n_geos, n_weeks, spec, rng)
+        elif kind == "market_drift":
+            values = market_drift(n_geos, n_weeks, spec, rng)
         else:
             raise SystemExit(f"Unknown control type '{kind}' for {name}. "
                              f"Options: {', '.join(CONTROL_TYPES)}")
@@ -355,7 +373,7 @@ def build_table(sim, cfg):
         table[f"{key}_impressions"] = c["impressions"].ravel().astype(int)
         table[f"{key}_spend"] = c["spend"].ravel()
     for name, values in sim["controls"].items():
-        if cfg["controls"][name]["type"] == "market_wave":
+        if cfg["controls"][name]["type"] in ("market_wave", "market_drift"):
             table[name] = np.round(values.ravel(), 4)   # a continuous index
         else:
             table[name] = values.ravel().astype(int)    # on (1) or off (0)
@@ -542,8 +560,8 @@ def chart_response_curves(curves, truth, cfg, out_dir):
         ax.set_xlabel("Annual spend ($M)", fontsize=8, color=INK_2)
         ax.text(0.02, 0.97,
                 f"Avg cost/{cfg['outcome_unit']}: "
-                f"${t['average_cost_per_incremental_outcome']:,.0f}\n"
-                f"Marginal: ${t['marginal_cost_per_incremental_outcome']:,.0f}",
+                f"${t['average_cost_per_incremental_outcome']:,.2f}\n"  # cents: retail costs are under $1
+                f"Marginal: ${t['marginal_cost_per_incremental_outcome']:,.2f}",
                 transform=ax.transAxes, fontsize=7.5, color=INK_2, va="top")
         ax.set_xlim(left=0)
         ax.set_ylim(bottom=0)
@@ -568,9 +586,11 @@ def chart_controls(sim, cfg, out_dir):
             ax.plot(sim["dates"], row, color=AXIS, linewidth=0.8)
         ax.plot(sim["dates"], values.mean(axis=0), color=SERIES_1, linewidth=1.5)
         effect = spec["effect"]
-        ax.set_title(f"{spec.get('label', name)} ({spec['type'].replace('_', ' ')}; "
-                     f"{effect:+.0%} to baseline at 1.0)", loc="left", fontsize=10, color=INK)
-        ax.set_ylim(bottom=0)
+        what = (f"sales change {effect:g}% per 1% change" if spec["type"] == "market_drift"
+                else f"{effect:+.0%} to baseline at 1.0")
+        ax.set_title(f"{spec.get('label', name)} ({spec['type'].replace('_', ' ')}; {what})",
+                     loc="left", fontsize=10, color=INK)
+        ax.set_ylim(bottom=min(0, values.min()))  # drift factors go below zero
     fig.suptitle(f"{cfg['brand']}: non-media factors (gray = each market, blue = average)",
                  x=0.01, ha="left", fontsize=11, color=INK)
     fig.tight_layout()
