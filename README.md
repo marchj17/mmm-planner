@@ -114,6 +114,11 @@ Category keys: `financial_services`, `healthcare`, `automotive`, `car_insurance`
 
 ## Credits
 
+Built with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding assistant.
+John March directed the project and made its decisions: the categories, outcomes and channels,
+which fixes to try when a model missed, and what went into the planner. Claude Code wrote most
+of the code and drafted the documentation, including this README and the case study.
+
 Built on [Google Meridian](https://github.com/google/meridian) (Apache 2.0) and
 [Streamlit](https://streamlit.io). Data sources for the simulation are cited in
 [docs/assumptions.md](docs/assumptions.md).
