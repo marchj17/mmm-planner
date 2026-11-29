@@ -1,0 +1,15 @@
+{
+  "category": "Retail (omnichannel) (Larkhollow Home)",
+  "mode": "full fit",
+  "fitted": "2026-11-29 20:39 UTC",
+  "meridian version": "2.2.0",
+  "sampling": "10 chains; adapt 2000, burn-in 1000, keep 2000; 500 prior draws; seed 20261118",
+  "sampler target acceptance": 0.95,
+  "sampling minutes": 28.1,
+  "cpu cores": 2,
+  "baseline": "automatic knot selection",
+  "baseline knots": "55, at weeks starting 2023-01-02, 2023-01-30, 2023-02-06, 2023-02-13, 2023-02-20, 2023-02-27, 2023-05-15, 2023-05-22, 2023-06-05, 2023-06-19, 2023-07-03, 2023-07-10, 2023-08-21, 2023-08-28, 2023-10-02, 2023-11-13, 2023-11-20, 2023-12-25, 2024-02-05, 2024-02-12, 2024-02-26, 2024-04-01, 2024-05-13, 2024-05-27, 2024-06-17, 2024-06-24, 2024-07-01, 2024-07-08, 2024-08-19, 2024-08-26, 2024-09-02, 2024-09-09, 2024-10-07, 2024-11-11, 2024-11-25, 2024-12-02, 2025-01-13, 2025-02-03, 2025-02-17, 2025-02-24, 2025-05-12, 2025-05-19, 2025-06-16, 2025-06-23, 2025-08-18, 2025-08-25, 2025-09-01, 2025-09-08, 2025-09-15, 2025-09-22, 2025-10-13, 2025-11-24, 2025-12-01, 2025-12-08, 2025-12-22",
+  "controls used": "sales_event, local_home_sales",
+  "controls left out": "none",
+  "priors": "Meridian defaults (revenue outcome: ROI prior LogNormal(0.2, 0.9) on every channel, median $1.22 of sales per $1)"
+}

@@ -1,0 +1,1174 @@
+<!--
+Copyright 2026 Google LLC
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://www.gstatic.com/external_hosted/vega/vega.js"></script>
+    <script src="https://www.gstatic.com/external_hosted/vega_lite/vega-lite.js"></script>
+    <script src="https://www.gstatic.com/external_hosted/vega_embed/vega-embed.js"></script>
+    <title>
+      Model health summary card
+    </title>
+    <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700&amp;subset=cyrillic,cyrillic-ext,latin-ext"
+          rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined"
+          rel="stylesheet" />
+    <style>
+      /**
+ * Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+body {
+  background: #fafbfb;
+  font-family: "Google Sans Display", "Google Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  flex-shrink: 0; }
+
+.header {
+  min-height: 48px;
+  margin-top: 26px;
+  margin-left: 30px;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  column-gap: 24px;
+  align-items: center; }
+
+.logo {
+  width: 48px;
+  height: 48px; }
+
+.title {
+  color: #202124;
+  font-family: "Google Sans Display", "Google Sans", sans-serif;
+  font-size: 36px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 44px; }
+
+chips {
+  display: inline-flex;
+  gap: 8px;
+  padding-top: 36px;
+  padding-bottom: 32px;
+  padding-left: 29px;
+  flex-shrink: 0; }
+
+chip {
+  display: inline-flex;
+  height: 32px;
+  padding: 6px 12px;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border-radius: 100px;
+  background: #e8f0fe;
+  color: #1967d2;
+  text-align: center;
+  font-family: "Google Sans Display", "Google Sans", sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.25px; }
+
+cards {
+  display: flex;
+  flex-direction: column;
+  row-gap: 32px;
+  margin: 32px 32px 0px 50px; }
+
+card {
+  border-radius: 8px;
+  border: 1px solid #dadce0;
+  background: #fff;
+  display: flex;
+  flex-direction: column; }
+  card > card-title {
+    padding: 22px 32px;
+    color: #202124;
+    font-family: "Google Sans Display", "Google Sans", sans-serif;
+    font-size: 28px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 50px; }
+  card > card-insights {
+    background: #eee; }
+  card errors,
+  card warnings,
+  card infos {
+    margin-top: -39px;
+    margin-left: -69px;
+    margin-right: -69px; }
+  card errors + errors,
+  card errors + warnings,
+  card errors + infos,
+  card warnings + errors,
+  card warnings + warnings,
+  card warnings + infos,
+  card infos + errors,
+  card infos + warnings,
+  card infos + infos {
+    margin-top: 0; }
+  card errors {
+    background: #f8d7da; }
+  card warnings {
+    background: #fff3cd; }
+  card infos {
+    background: #dae8fc; }
+  card > card-insights,
+  card errors,
+  card warnings,
+  card infos {
+    display: flex;
+    flex-direction: row;
+    padding: 22px 20px; }
+    card > card-insights p,
+    card errors p,
+    card warnings p,
+    card infos p {
+      margin: 0px 25px;
+      color: #3c4043;
+      font-family: Roboto;
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 24px;
+      letter-spacing: 0.1px; }
+
+/* [charts] container is a flexbox that will contain [chart] child elements. */
+charts {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: space-between;
+  gap: 50px;
+  padding: 59px 69px; }
+  charts chart {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: 12px;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%; }
+    charts chart > chart-description {
+      color: #3c4043;
+      font-family: "Google Sans Display", "Google Sans", sans-serif;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 16px;
+      max-width: 450px; }
+  charts chart-embed {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    padding: 10px 5px 20px 2px; }
+  charts chart-table {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: 12px;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%; }
+    charts chart-table .chart-table-title {
+      color: #3c4043;
+      font-family: "Google Sans Display", "Google Sans", sans-serif;
+      font-size: 18px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 24px;
+      margin-bottom: 10px; }
+    charts chart-table .chart-table-content {
+      color: #3c4043;
+      font-family: Roboto;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 20px;
+      letter-spacing: 0.2px;
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 20px; }
+      charts chart-table .chart-table-content table {
+        border-radius: 4px;
+        border: 1px solid #dadce0;
+        border-spacing: 0;
+        border-collapse: collapse; }
+      charts chart-table .chart-table-content tr {
+        border-radius: 4px;
+        border: 1px solid #dadce0;
+        border-spacing: 0;
+        border-collapse: collapse; }
+        charts chart-table .chart-table-content tr th,
+        charts chart-table .chart-table-content tr td {
+          padding: 18px 16px; }
+    charts chart-table .chart-table-description {
+      color: #3c4043;
+      font-family: "Google Sans Display", "Google Sans", sans-serif;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 16px;
+      max-width: 450px; }
+    charts chart-table finding {
+      display: flex;
+      width: fit-content;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      padding: 4px 12px;
+      border-radius: 16px;
+      margin: 2px 4px 2px 0;
+      font-family: "Google Sans Display", "Google Sans", sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+      line-height: 20px; }
+      charts chart-table finding.fail, charts chart-table finding.error {
+        background-color: #f8d7da;
+        color: #d93025; }
+      charts chart-table finding.review, charts chart-table finding.attention {
+        background-color: #fff3cd;
+        color: #664d03; }
+      charts chart-table finding.info {
+        background-color: #dae8fc;
+        color: #1967d2; }
+
+stats-section {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  gap: 40px;
+  padding: 32px; }
+  stats-section stats {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto; }
+    stats-section stats > stats-title {
+      color: #202124;
+      font-family: Roboto;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 20px;
+      letter-spacing: 0.25px; }
+    stats-section stats > stat {
+      color: #3c4043;
+      font-family: Roboto;
+      font-size: 32px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 40px; }
+    stats-section stats > delta {
+      color: #3c4043;
+      font-family: Roboto;
+      font-size: 18px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 20px;
+      letter-spacing: 0.25px; }
+    stats-section stats .green-text {
+      color: #34a853; }
+    stats-section stats .red-text {
+      color: #d93025; }
+
+/* Model Health Summary Card Styles */
+.health-score-section {
+  display: flex;
+  padding: 32px;
+  gap: 40px; }
+
+.score-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; }
+
+.score-chart-and-value {
+  display: flex;
+  align-items: center;
+  gap: 20px; }
+
+.health-score-chart {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: conic-gradient(var(--score-color, #6ba4ff) calc(var(--score) * 1%), #eee 0);
+  display: flex;
+  justify-content: center;
+  align-items: center; }
+  .health-score-chart.warning {
+    --score-color: #fcc934; }
+  .health-score-chart::before {
+    content: '';
+    position: absolute;
+    width: 74px;
+    height: 74px;
+    background: #fff;
+    border-radius: 50%; }
+
+.score-value {
+  font-size: 36px; }
+
+.score-label {
+  font-size: 16px;
+  font-weight: 500; }
+
+.calibration-score-chart {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--score-color, #6ba4ff) calc(var(--score) * 1%), #eee 0);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative; }
+  .calibration-score-chart.warning {
+    --score-color: #fcc934; }
+  .calibration-score-chart::before {
+    content: '';
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    background: #fff;
+    border-radius: 50%; }
+
+.calibration-summary-card .score-label,
+#summary .score-label {
+  font-size: 14px; }
+
+.calibration-summary-card .score-value,
+#summary .score-value {
+  font-size: 28px; }
+
+.calibration-summary-card .score-chart-and-value,
+#summary .score-chart-and-value {
+  gap: 16px; }
+
+.score-explanation {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px; }
+  .score-explanation .explanation-title {
+    font-size: 16px;
+    font-weight: 500; }
+  .score-explanation p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px; }
+
+.status-banner-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  font-size: 14px; }
+  .status-banner-strip.fail {
+    background-color: #fce8e6;
+    color: #c5221f; }
+    .status-banner-strip.fail .material-icons-outlined {
+      color: #d93025; }
+  .status-banner-strip.warning {
+    background-color: #fef7e0;
+    color: #b06000; }
+    .status-banner-strip.warning .material-icons-outlined {
+      color: #b06000; }
+  .status-banner-strip.info {
+    background-color: #e8f0fe;
+    color: #1967d2; }
+    .status-banner-strip.info .material-icons-outlined {
+      color: #1967d2; }
+
+.metrics-section {
+  padding: 32px; }
+  .metrics-section .section-title {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 24px; }
+
+.metrics-table {
+  font-size: 14px; }
+  .metrics-table th {
+    text-align: left;
+    font-weight: 500;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #dadce0; }
+  .metrics-table td {
+    padding: 24px 0;
+    border-bottom: 1px solid #f1f3f4;
+    vertical-align: top; }
+    .metrics-table td:first-child {
+      width: 250px;
+      font-weight: 500; }
+    .metrics-table td:nth-child(2) {
+      width: 200px; }
+  .metrics-table tr:last-child td {
+    border-bottom: none; }
+
+.status-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start; }
+  .status-cell .stats-text {
+    font-size: 12px; }
+
+chip.pass,
+chip.non-driver {
+  background-color: #e6f4ea;
+  color: #137333; }
+
+chip.review,
+chip.driver {
+  background-color: #fef7e0;
+  color: #b06000; }
+
+chip.fail {
+  background-color: #fce8e6;
+  color: #c5221f; }
+
+chip.neutral {
+  background-color: #f1f3f4;
+  color: #5f6368; }
+
+/* Force white background and black text for Model Health Summary Card */
+.model-health-card {
+  background-color: #fff !important;
+  color: #000 !important; }
+  .model-health-card * {
+    color: #000 !important; }
+  .model-health-card a {
+    color: #1967d2 !important; }
+  .model-health-card chip {
+    color: #1967d2 !important; }
+  .model-health-card chip.pass,
+  .model-health-card chip.non-driver {
+    color: #137333 !important; }
+  .model-health-card chip.review,
+  .model-health-card chip.driver {
+    color: #b06000 !important; }
+  .model-health-card chip.fail {
+    color: #c5221f !important; }
+  .model-health-card chip.neutral {
+    color: #5f6368 !important; }
+  .model-health-card .status-banner-strip.fail {
+    background-color: #fce8e6 !important;
+    color: #c5221f !important; }
+    .model-health-card .status-banner-strip.fail .material-icons-outlined {
+      color: #d93025 !important; }
+  .model-health-card .status-banner-strip.warning {
+    background-color: #fef7e0 !important;
+    color: #b06000 !important; }
+    .model-health-card .status-banner-strip.warning .material-icons-outlined {
+      color: #b06000 !important; }
+  .model-health-card .status-banner-strip.info {
+    background-color: #e8f0fe !important;
+    color: #1967d2 !important; }
+    .model-health-card .status-banner-strip.info .material-icons-outlined {
+      color: #1967d2 !important; }
+
+.channel-recommendation-card {
+  background-color: #fff;
+  color: #000; }
+  .channel-recommendation-card .status-banner-strip {
+    margin-bottom: 0; }
+  .channel-recommendation-card chip.pass,
+  .channel-recommendation-card chip.non-driver {
+    background-color: #e6f4ea;
+    color: #137333; }
+  .channel-recommendation-card chip.review,
+  .channel-recommendation-card chip.driver {
+    background-color: #fef7e0;
+    color: #b06000; }
+  .channel-recommendation-card .calibration-score-cell {
+    font-size: 14px !important;
+    white-space: nowrap !important;
+    text-align: center !important; }
+    .channel-recommendation-card .calibration-score-cell .score-container {
+      display: inline-flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      white-space: nowrap !important; }
+    .channel-recommendation-card .calibration-score-cell .channel-score-chart {
+      position: relative !important;
+      width: 28px !important;
+      height: 28px !important;
+      min-width: 28px !important;
+      min-height: 28px !important;
+      flex-shrink: 0 !important;
+      border-radius: 50% !important;
+      display: inline-flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      box-sizing: border-box !important;
+      white-space: nowrap !important; }
+      .channel-recommendation-card .calibration-score-cell .channel-score-chart::before {
+        content: '' !important;
+        display: block !important;
+        position: absolute !important;
+        top: 3px !important;
+        left: 3px !important;
+        width: 22px !important;
+        height: 22px !important;
+        background: #fff !important;
+        border-radius: 50% !important;
+        box-sizing: border-box !important; }
+    .channel-recommendation-card .calibration-score-cell .score-value {
+      font-size: 14px !important;
+      font-weight: 500 !important;
+      display: inline-block !important;
+      white-space: nowrap !important; }
+
+.calibration-score-cell {
+  white-space: nowrap !important;
+  text-align: center !important; }
+
+.calibration-score-cell .score-container {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  white-space: nowrap !important; }
+
+.calibration-score-cell .channel-score-chart {
+  position: relative !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  flex-shrink: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important; }
+
+.calibration-score-cell .channel-score-chart::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  top: 3px !important;
+  left: 3px !important;
+  width: 22px !important;
+  height: 22px !important;
+  background: #fff !important;
+  border-radius: 50% !important;
+  box-sizing: border-box !important; }
+
+.calibration-score-cell .score-value {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  display: inline-block !important;
+  white-space: nowrap !important; }
+
+.channel-recommendation-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  table-layout: fixed; }
+  .channel-recommendation-table th {
+    text-align: center;
+    font-weight: 500;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #dadce0; }
+    .channel-recommendation-table th:first-child {
+      text-align: left;
+      width: 220px; }
+  .channel-recommendation-table td {
+    padding: 16px 0;
+    border-bottom: 1px solid #f1f3f4;
+    vertical-align: middle;
+    text-align: center; }
+    .channel-recommendation-table td:first-child {
+      text-align: left;
+      font-weight: 500; }
+    .channel-recommendation-table td chip {
+      margin: 0 auto; }
+
+.calibrated-row-cell {
+  padding-right: 16px; }
+
+chip.calibrated-wide {
+  background-color: #f1f3f4;
+  color: #5f6368;
+  width: 100%;
+  justify-content: center;
+  box-sizing: border-box; }
+
+.calibration-overview-card,
+.calibration-details-card {
+  max-width: 100%;
+  overflow: hidden; }
+  .calibration-overview-card > infos,
+  .calibration-details-card > infos {
+    margin: 0;
+    box-sizing: border-box;
+    width: 100%; }
+
+.recommendation-plots,
+.plots-section {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 32px;
+  max-width: 100%;
+  box-sizing: border-box; }
+
+.recommendation-plot-container,
+.plot-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 100%;
+  overflow-x: auto; }
+  .recommendation-plot-container .chart-title,
+  .recommendation-plot-container .plot-title,
+  .plot-container .chart-title,
+  .plot-container .plot-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: #202124; }
+
+.advisory-warning-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background-color: #fef7e0;
+  color: #b06000;
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin: 0;
+  box-sizing: border-box;
+  width: 100%; }
+  .advisory-warning-banner .material-icons-outlined {
+    color: #b06000;
+    font-size: 20px;
+    line-height: 20px;
+    flex-shrink: 0;
+    margin-top: 1px; }
+  .advisory-warning-banner p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: #b06000; }
+  .advisory-warning-banner a {
+    color: #1967d2;
+    text-decoration: underline; }
+  .advisory-warning-banner.info {
+    background-color: #e8f0fe;
+    color: #1967d2; }
+    .advisory-warning-banner.info .material-icons-outlined {
+      color: #1967d2; }
+    .advisory-warning-banner.info p {
+      color: #1967d2; }
+    </style>
+  </head>
+
+  <body>
+    <div class="header">
+      <div class="logo">
+        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="100%" height="100%" viewBox="0 0 192 192" enable-background="new 0 0 192 192" xml:space="preserve">
+<g id="Bounding_box">
+  <rect fill="none" width="192" height="192"/>
+</g>
+<g id="Art_layer">
+  <circle fill-rule="evenodd" clip-rule="evenodd" fill="#AECBFA" cx="99.38" cy="117.82" r="12.5"/>
+  <circle fill-rule="evenodd" clip-rule="evenodd" fill="#AECBFA" cx="115.66" cy="74.2" r="12.5"/>
+  <rect x="95.01" y="72.77" transform="matrix(0.9367 0.3503 -0.3503 0.9367 40.4358 -31.5744)" fill-rule="evenodd" clip-rule="evenodd" fill="#AECBFA" width="25" height="46.46"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" fill="#4285F4" d="M109.82,110.88c0.13,0.2,0.25,0.4,0.37,0.6
+    c3.47,6.01,1.41,13.69-4.6,17.16c-5.97,3.45-13.6,1.44-17.1-4.49l-0.02,0.01L63.35,80.64l0.02-0.01c-0.02-0.04-0.04-0.07-0.06-0.11
+    c-3.47-6.01-1.41-13.69,4.6-17.16c6.01-3.47,13.69-1.41,17.16,4.6c0.12,0.21,0.23,0.41,0.34,0.62L109.82,110.88z"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" fill="#1967D2" d="M151.37,110.87c0.13,0.2,0.25,0.4,0.37,0.6
+    c3.47,6.01,1.41,13.69-4.6,17.16c-5.97,3.45-13.6,1.44-17.1-4.49l-0.02,0.01L104.9,80.64l0.02-0.01c-0.02-0.04-0.04-0.07-0.06-0.11
+    c-3.47-6.01-1.41-13.69,4.6-17.16c6.01-3.47,13.69-1.41,17.16,4.6c0.12,0.21,0.23,0.41,0.34,0.62L151.37,110.87z"/>
+  <path fill="#174EA6" d="M53.2,130.32c7.73,0,14-6.27,14-14c0-7.73-6.27-14-14-14s-14,6.27-14,14
+    C39.2,124.06,45.47,130.32,53.2,130.32z"/>
+</g>
+</svg>
+      </div>
+      <div class="title">
+        Model health summary card
+      </div>
+    </div>
+
+    
+
+    <cards>
+      
+       
+        
+
+<card class="model-health-card">
+  <div class="health-score-section">
+    <div class="score-container">
+      <div class="score-label">Model health score</div>
+      <div class="score-chart-and-value">
+        <div class="health-score-chart" style="--score: 99.98312746395362">
+        </div>
+        <div class="score-value">100.0</div>
+      </div>
+    </div>
+
+    <div class="score-explanation">
+      <div class="explanation-title">How is health score measured?</div>
+      <p>
+        The Meridian model health score gives a unified view of model integrity
+        by combining six individual health checks into one metric ranging from 0
+        to 100. While individual diagnostics provide granular insights into
+        specific model components, the model health score provides an aggregate
+        measure on a model's health for causal inference. See
+        <a href="https://developers.google.com/meridian/docs/post-modeling/health-score" target="_blank">Model health score</a>
+        to learn more.
+      </p>
+    </div>
+  </div>
+
+  
+  <div class="status-banner-strip info">
+     <span class="material-icons-outlined">check_circle</span>
+     <span>Passed: No major quality issues were identified.</span>
+  </div>
+  
+
+  <div class="metrics-section">
+    <div class="section-title">Metrics check</div>
+    <table class="metrics-table">
+      <thead>
+        <tr>
+          <th>Metric check</th>
+          <th>Status</th>
+          <th>Recommended action</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>Convergence</td>
+          <td><chip class="pass">Pass</chip></td>
+          <td>The model has likely converged, as all parameters have R-hat values &lt; 1.2.</td>
+        </tr>
+        
+        <tr>
+          <td>Baseline</td>
+          <td><chip class="pass">Pass</chip></td>
+          <td>The posterior probability that the baseline is negative is 0.00. We recommend visually inspecting the baseline time series in the Model Fit charts to confirm this.</td>
+        </tr>
+        
+        <tr>
+          <td>Bayesian p-value</td>
+          <td><chip class="pass">Pass</chip></td>
+          <td>The Bayesian posterior predictive p-value is 0.99. The observed total outcome is consistent with the model&#39;s posterior predictive distribution.</td>
+        </tr>
+        
+        <tr>
+          <td>Goodness of fit</td>
+          <td><chip class="pass">Pass</chip></td>
+          <td>R-squared = 0.9364, MAPE = 0.0138, and wMAPE = 0.0138. These goodness-of-fit metrics are intended for guidance and relative comparison.</td>
+        </tr>
+        
+        
+        <tr>
+          <td>Prior-posterior shift</td>
+          <td>
+            <div class="status-cell">
+              
+                 <chip class="pass">Pass</chip>
+              
+              <div class="stats-text">5/5 channels passed</div>
+            </div>
+          </td>
+          <td>The model has successfully learned from the data. This is a positive sign that your data was informative.</td>
+        </tr>
+        
+        
+        <tr>
+          <td>Calibration score</td>
+          <td>
+            <div class="status-cell">
+              
+                 <chip class="pass">Pass</chip>
+              
+              <div class="stats-text">0/5 channels recommended for calibration</div>
+            </div>
+          </td>
+          <td>
+            The overall calibration score is 94.6/100. No channels require calibration.
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+
+</card>
+       
+        
+<card id="summary" class="calibration-summary-card">
+  <card-title>
+    Meridian GeoX calibration summary
+  </card-title>
+
+  <div class="health-score-section">
+    <div class="score-container">
+      <div class="score-label">Calibration score</div>
+      <div class="score-chart-and-value">
+        <div class="health-score-chart calibration-score-chart" style="background: conic-gradient(#6ba4ff 94.55723311745199%, #eee 0);">
+        </div>
+        <div class="score-value">94.6</div>
+      </div>
+    </div>
+    <div class="score-explanation">
+      <div class="explanation-title">How is calibration score measured?</div>
+      <p>
+        The Meridian calibration score gives a view of the overall calibration
+        health of your Meridian media and reach &amp; frequency channels.
+        The score combines the number of calibrated channels along with
+        potential channel recommendations for the remaining channels. The
+        calibration score is a factor in your overall model health score in
+        the previous section. See
+        <a href="https://developers.google.com/meridian/docs/post-modeling/channel-recommendation" target="_blank">Channel Calibration Recommendation and Score</a>
+        to learn more.
+      </p>
+    </div>
+  </div>
+
+  <charts>
+    <chart-table id="summary-table" style="flex-basis: 100%;">
+      <div class="chart-table-content">
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Overview</th>
+              <th>Summary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Prior calibration</td>
+              <td>
+                
+                  <chip class="neutral">0 channel(s)</chip>
+                
+              </td>
+              <td>
+                
+                  No prior calibration has been completed using incrementality experiments.
+                
+              </td>
+            </tr>
+            <tr>
+              <td>Channel recommendation</td>
+              <td>
+                
+                  <chip class="neutral">0 channel(s)</chip>
+                
+              </td>
+              <td>
+                No channels require calibration.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </chart-table>
+  </charts>
+</card>
+       
+        
+       
+        
+       
+        
+<card class="channel-recommendation-card" id="channel-recommendations">
+  <card-title>
+    Channel calibration recommendation
+  </card-title>
+  
+  <div class="status-banner-strip info">
+     <span class="material-icons-outlined">info</span>
+     <span>No channels require calibration. We recommend reviewing the table and plots below to check for channels near the boundaries that may be good candidates for calibration via an incrementality experiment such as those run with Meridian GeoX.</span>
+  </div>
+  
+  <div class="metrics-section">
+    <table class="channel-recommendation-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Score</th>
+          <th>High ROI</th>
+          <th>Low ROI</th>
+          <th>High Variance ROI</th>
+          <th>Potential Bias</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>tv</td>
+          
+          <td class="calibration-score-cell" style="white-space: nowrap !important; text-align: center !important;">
+            <div class="score-container" style="display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; white-space: nowrap !important;">
+              <div class="channel-score-chart" style="width: 28px; height: 28px; min-width: 28px; min-height: 28px; border-radius: 50%; position: relative; display: inline-flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; white-space: nowrap !important; box-sizing: border-box !important; background: radial-gradient(circle at center, #ffffff 10.5px, transparent 11px), conic-gradient(#6ba4ff 94.19610595598343%, #eee 0);"></div>
+              <span class="score-value" style="font-size: 14px !important; font-weight: 500 !important; display: inline-block !important; white-space: nowrap !important;">94.2</span>
+            </div>
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          
+        </tr>
+        
+        <tr>
+          <td>paid_search</td>
+          
+          <td class="calibration-score-cell" style="white-space: nowrap !important; text-align: center !important;">
+            <div class="score-container" style="display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; white-space: nowrap !important;">
+              <div class="channel-score-chart" style="width: 28px; height: 28px; min-width: 28px; min-height: 28px; border-radius: 50%; position: relative; display: inline-flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; white-space: nowrap !important; box-sizing: border-box !important; background: radial-gradient(circle at center, #ffffff 10.5px, transparent 11px), conic-gradient(#6ba4ff 97.76827838783748%, #eee 0);"></div>
+              <span class="score-value" style="font-size: 14px !important; font-weight: 500 !important; display: inline-block !important; white-space: nowrap !important;">97.8</span>
+            </div>
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          
+        </tr>
+        
+        <tr>
+          <td>paid_social</td>
+          
+          <td class="calibration-score-cell" style="white-space: nowrap !important; text-align: center !important;">
+            <div class="score-container" style="display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; white-space: nowrap !important;">
+              <div class="channel-score-chart" style="width: 28px; height: 28px; min-width: 28px; min-height: 28px; border-radius: 50%; position: relative; display: inline-flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; white-space: nowrap !important; box-sizing: border-box !important; background: radial-gradient(circle at center, #ffffff 10.5px, transparent 11px), conic-gradient(#6ba4ff 95.66583571434397%, #eee 0);"></div>
+              <span class="score-value" style="font-size: 14px !important; font-weight: 500 !important; display: inline-block !important; white-space: nowrap !important;">95.7</span>
+            </div>
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          
+        </tr>
+        
+        <tr>
+          <td>programmatic_display</td>
+          
+          <td class="calibration-score-cell" style="white-space: nowrap !important; text-align: center !important;">
+            <div class="score-container" style="display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; white-space: nowrap !important;">
+              <div class="channel-score-chart" style="width: 28px; height: 28px; min-width: 28px; min-height: 28px; border-radius: 50%; position: relative; display: inline-flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; white-space: nowrap !important; box-sizing: border-box !important; background: radial-gradient(circle at center, #ffffff 10.5px, transparent 11px), conic-gradient(#6ba4ff 95.6719634284874%, #eee 0);"></div>
+              <span class="score-value" style="font-size: 14px !important; font-weight: 500 !important; display: inline-block !important; white-space: nowrap !important;">95.7</span>
+            </div>
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          
+        </tr>
+        
+        <tr>
+          <td>online_video</td>
+          
+          <td class="calibration-score-cell" style="white-space: nowrap !important; text-align: center !important;">
+            <div class="score-container" style="display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; white-space: nowrap !important;">
+              <div class="channel-score-chart" style="width: 28px; height: 28px; min-width: 28px; min-height: 28px; border-radius: 50%; position: relative; display: inline-flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; white-space: nowrap !important; box-sizing: border-box !important; background: radial-gradient(circle at center, #ffffff 10.5px, transparent 11px), conic-gradient(#6ba4ff 89.48398210060762%, #eee 0);"></div>
+              <span class="score-value" style="font-size: 14px !important; font-weight: 500 !important; display: inline-block !important; white-space: nowrap !important;">89.5</span>
+            </div>
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          <td>
+            
+            <chip class="non-driver">Non-Driver</chip>
+            
+          </td>
+          
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+
+  
+  <charts class="recommendation-plots">
+    
+    
+    <chart class="recommendation-plot-container">
+      <div class="chart-title">Spend vs. ROI (Implausible ROI Check)</div>
+      
+      
+      <div class="status-banner-strip info advisory-warning-banner">
+        <span class="material-icons-outlined">info</span>
+        <p>This plot displays your media and reach and frequency channels according to their spend and ROI. Channels closer to the boundaries of the Implausible High ROI and Implausible Low ROI regions may be strong candidates for calibration. For readability, ROIs between 0.5 and 20 are clustered together on this plot. Please hover over points or use <a href="https://developers.google.com/meridian/reference/api/meridian/analysis/analyzer/MeridianAnalyzer#roi" target="_blank">MeridianAnalyzer.roi</a> to view the exact ROI for specific channels.</p>
+      </div>
+      
+      
+      <chart-embed id="implausible-roi-chart"></chart-embed>
+      <script type="text/javascript">
+        (() => {
+          const spec = JSON.parse("{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.4.1.json\",\n  \"config\": {\n    \"view\": {\n      \"continuousHeight\": 300,\n      \"continuousWidth\": 300\n    }\n  },\n  \"datasets\": {\n    \"data-4ad3baa8507e8b39d15e95120bba342e\": [\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.0,\n        \"y2_plotted\": 0.0,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.010101010101010102,\n        \"y2_plotted\": 0.15993265993265995,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.020202020202020204,\n        \"y2_plotted\": 0.3198653198653199,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.030303030303030304,\n        \"y2_plotted\": 0.47979797979797983,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.04040404040404041,\n        \"y2_plotted\": 0.6397306397306398,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.05050505050505051,\n        \"y2_plotted\": 0.7996632996632997,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.06060606060606061,\n        \"y2_plotted\": 0.9595959595959597,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.07070707070707072,\n        \"y2_plotted\": 1.1195286195286198,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.08080808080808081,\n        \"y2_plotted\": 1.2794612794612796,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.09090909090909091,\n        \"y2_plotted\": 1.4393939393939394,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.10101010101010102,\n        \"y2_plotted\": 1.5993265993265995,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.11111111111111112,\n        \"y2_plotted\": 1.7592592592592595,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.12121212121212122,\n        \"y2_plotted\": 1.9191919191919193,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.13131313131313133,\n        \"y2_plotted\": 2.0791245791245796,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.14141414141414144,\n        \"y2_plotted\": 2.2390572390572396,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.15151515151515152,\n        \"y2_plotted\": 2.3989898989898992,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.16161616161616163,\n        \"y2_plotted\": 2.5589225589225593,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.17171717171717174,\n        \"y2_plotted\": 2.7188552188552193,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.18181818181818182,\n        \"y2_plotted\": 2.878787878787879,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.19191919191919193,\n        \"y2_plotted\": 3.038720538720539,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.20202020202020204,\n        \"y2_plotted\": 3.198653198653199,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.21212121212121213,\n        \"y2_plotted\": 3.358585858585859,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.22222222222222224,\n        \"y2_plotted\": 3.518518518518519,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.23232323232323235,\n        \"y2_plotted\": 3.678451178451179,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.24242424242424243,\n        \"y2_plotted\": 3.8383838383838387,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.25252525252525254,\n        \"y2_plotted\": 3.9983164983164987,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.26262626262626265,\n        \"y2_plotted\": 4.158249158249159,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.27272727272727276,\n        \"y2_plotted\": 4.318181818181819,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.2828282828282829,\n        \"y2_plotted\": 4.478114478114479,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.29292929292929293,\n        \"y2_plotted\": 4.638047138047138,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.30303030303030304,\n        \"y2_plotted\": 4.7979797979797985,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.31313131313131315,\n        \"y2_plotted\": 4.9579124579124585,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.32323232323232326,\n        \"y2_plotted\": 5.1178451178451185,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.33333333333333337,\n        \"y2_plotted\": 5.277777777777779,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.3434343434343435,\n        \"y2_plotted\": 5.437710437710439,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.3535353535353536,\n        \"y2_plotted\": 5.597643097643099,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.36363636363636365,\n        \"y2_plotted\": 5.757575757575758,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.37373737373737376,\n        \"y2_plotted\": 5.917508417508418,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.38383838383838387,\n        \"y2_plotted\": 6.077441077441078,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.393939393939394,\n        \"y2_plotted\": 6.237373737373738,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.4040404040404041,\n        \"y2_plotted\": 6.397306397306398,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.4141414141414142,\n        \"y2_plotted\": 6.557239057239058,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.42424242424242425,\n        \"y2_plotted\": 6.717171717171718,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.43434343434343436,\n        \"y2_plotted\": 6.877104377104378,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.4444444444444445,\n        \"y2_plotted\": 7.037037037037038,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.4545454545454546,\n        \"y2_plotted\": 7.196969696969698,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.4646464646464647,\n        \"y2_plotted\": 7.356902356902358,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.4747474747474748,\n        \"y2_plotted\": 7.516835016835018,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.48484848484848486,\n        \"y2_plotted\": 7.676767676767677,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.494949494949495,\n        \"y2_plotted\": 7.836700336700337,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.5050505050505051,\n        \"y2_plotted\": 7.996632996632997,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.5151515151515152,\n        \"y2_plotted\": 8.15656565656566,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.5252525252525253,\n        \"y2_plotted\": 8.316498316498318,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.5353535353535354,\n        \"y2_plotted\": 8.476430976430978,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.5454545454545455,\n        \"y2_plotted\": 8.636363636363638,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.5555555555555556,\n        \"y2_plotted\": 8.796296296296298,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.5656565656565657,\n        \"y2_plotted\": 8.956228956228959,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.5757575757575758,\n        \"y2_plotted\": 9.116161616161618,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.5858585858585859,\n        \"y2_plotted\": 9.276094276094277,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.595959595959596,\n        \"y2_plotted\": 9.436026936026938,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.6060606060606061,\n        \"y2_plotted\": 9.595959595959597,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.6161616161616162,\n        \"y2_plotted\": 9.755892255892258,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.6262626262626263,\n        \"y2_plotted\": 9.915824915824917,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.6363636363636365,\n        \"y2_plotted\": 10.075757575757578,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.6464646464646465,\n        \"y2_plotted\": 10.235690235690237,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.6565656565656566,\n        \"y2_plotted\": 10.395622895622896,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.6666666666666667,\n        \"y2_plotted\": 10.555555555555557,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.6767676767676768,\n        \"y2_plotted\": 10.715488215488216,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.686868686868687,\n        \"y2_plotted\": 10.875420875420877,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.696969696969697,\n        \"y2_plotted\": 11.035353535353536,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.7070707070707072,\n        \"y2_plotted\": 11.195286195286197,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.7171717171717172,\n        \"y2_plotted\": 11.355218855218856,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.7272727272727273,\n        \"y2_plotted\": 11.515151515151516,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.7373737373737375,\n        \"y2_plotted\": 11.675084175084177,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.7474747474747475,\n        \"y2_plotted\": 11.835016835016836,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.7575757575757577,\n        \"y2_plotted\": 11.994949494949497,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.7676767676767677,\n        \"y2_plotted\": 12.154882154882156,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.7777777777777778,\n        \"y2_plotted\": 12.314814814814815,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.787878787878788,\n        \"y2_plotted\": 12.474747474747476,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.797979797979798,\n        \"y2_plotted\": 12.634680134680135,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.8080808080808082,\n        \"y2_plotted\": 12.794612794612796,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.8181818181818182,\n        \"y2_plotted\": 12.954545454545455,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.8282828282828284,\n        \"y2_plotted\": 13.114478114478116,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.8383838383838385,\n        \"y2_plotted\": 13.274410774410777,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.8484848484848485,\n        \"y2_plotted\": 13.434343434343436,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.8585858585858587,\n        \"y2_plotted\": 13.594276094276097,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.8686868686868687,\n        \"y2_plotted\": 13.754208754208756,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.8787878787878789,\n        \"y2_plotted\": 13.914141414141417,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.888888888888889,\n        \"y2_plotted\": 14.074074074074076,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.8989898989898991,\n        \"y2_plotted\": 14.234006734006737,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.9090909090909092,\n        \"y2_plotted\": 14.393939393939396,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.9191919191919192,\n        \"y2_plotted\": 14.553872053872055,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.9292929292929294,\n        \"y2_plotted\": 14.713804713804716,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.9393939393939394,\n        \"y2_plotted\": 14.873737373737375,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.9494949494949496,\n        \"y2_plotted\": 15.033670033670036,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.9595959595959597,\n        \"y2_plotted\": 15.193602693602696,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.9696969696969697,\n        \"y2_plotted\": 15.353535353535355,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.9797979797979799,\n        \"y2_plotted\": 15.513468013468016,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 0.98989898989899,\n        \"y2_plotted\": 15.673400673400675,\n        \"y_plotted\": 0.0\n      },\n      {\n        \"Region\": \"Implausible Low ROI\",\n        \"spend_share\": 1.0,\n        \"y2_plotted\": 15.833333333333334,\n        \"y_plotted\": 0.0\n      }\n    ],\n    \"data-4f53cda18c2baa0c0354bb5f9a3ecbe5\": [],\n    \"data-83b949cebacebd36167ec157330c1270\": [\n      {\n        \"legend_label\": \"tv (Spend = 35.7%, ROI = 2.0)\",\n        \"roi_mean\": 19.0,\n        \"spend_share\": 0.0,\n        \"y_plotted\": 19.0\n      },\n      {\n        \"legend_label\": \"paid_search (Spend = 23.8%, ROI = 2.0)\",\n        \"roi_mean\": 19.0,\n        \"spend_share\": 0.0,\n        \"y_plotted\": 19.0\n      },\n      {\n        \"legend_label\": \"paid_social (Spend = 16.7%, ROI = 1.4)\",\n        \"roi_mean\": 19.0,\n        \"spend_share\": 0.0,\n        \"y_plotted\": 19.0\n      },\n      {\n        \"legend_label\": \"programmatic_display (Spend = 10.7%, ROI = 1.7)\",\n        \"roi_mean\": 19.0,\n        \"spend_share\": 0.0,\n        \"y_plotted\": 19.0\n      },\n      {\n        \"legend_label\": \"online_video (Spend = 13.1%, ROI = 1.5)\",\n        \"roi_mean\": 19.0,\n        \"spend_share\": 0.0,\n        \"y_plotted\": 19.0\n      }\n    ],\n    \"data-a74ccb0a8022b4b8998d9adf9da64aab\": [\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.0,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.01,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.02,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.03,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.04,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.05,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.060000000000000005,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.06999999999999999,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.08,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.09,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.09999999999999999,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.11,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.12,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.13,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.14,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.15000000000000002,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.16,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.17,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.18000000000000002,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.19,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.2,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 100.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.21000000000000002,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 95.23809523809523\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.22,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 90.9090909090909\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.23,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 86.95652173913044\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.24000000000000002,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 83.33333333333333\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.25,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 80.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.26,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 76.92307692307692\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.27,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 74.07407407407408\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.28,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 71.42857142857142\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.29000000000000004,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 68.9655172413793\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.3,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 66.66666666666667\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.31,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 64.51612903225806\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.32,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 62.5\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.33,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 60.6060606060606\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.34,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 58.8235294117647\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.35000000000000003,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 57.14285714285714\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.36000000000000004,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 55.55555555555555\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.37,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 54.054054054054056\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.38,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 52.63157894736842\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.39,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 51.28205128205128\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.4,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 50.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.41000000000000003,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 48.78048780487804\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.42000000000000004,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 47.61904761904761\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.43,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 46.51162790697674\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.44,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 45.45454545454545\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.45,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 44.44444444444444\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.46,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 43.47826086956522\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.47000000000000003,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 42.5531914893617\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.48000000000000004,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 41.666666666666664\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.49,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 40.816326530612244\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.5,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 40.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.51,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 39.21568627450981\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.52,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 38.46153846153846\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.53,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 37.73584905660377\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.54,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 37.03703703703704\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.55,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 36.36363636363636\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.56,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 35.71428571428571\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.5700000000000001,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 35.08771929824561\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.5800000000000001,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 34.48275862068965\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.59,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 33.898305084745765\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.6,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 33.333333333333336\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.61,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 32.78688524590164\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.62,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 32.25806451612903\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.63,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 31.746031746031747\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.64,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 31.25\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.65,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 30.769230769230766\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.66,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 30.3030303030303\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.67,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 29.850746268656714\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.68,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 29.41176470588235\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.6900000000000001,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 28.98550724637681\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.7000000000000001,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 28.57142857142857\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.7100000000000001,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 28.16901408450704\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.72,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 27.77777777777778\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.73,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 27.397260273972602\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.74,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 27.027027027027028\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.75,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 26.666666666666668\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.76,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 26.31578947368421\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.77,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 25.974025974025974\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.78,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 25.64102564102564\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.79,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 25.31645569620253\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.8,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 25.0\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.81,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 24.691358024691358\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.8200000000000001,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 24.39024390243902\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.8300000000000001,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 24.096385542168672\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.8400000000000001,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 23.809523809523807\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.85,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 23.529411764705884\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.86,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 23.25581395348837\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.87,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 22.988505747126435\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.88,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 22.727272727272727\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.89,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 22.47191011235955\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.9,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 22.22222222222222\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.91,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 21.978021978021978\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.92,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 21.73913043478261\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.93,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 21.50537634408602\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.9400000000000001,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 21.27659574468085\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.9500000000000001,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 21.052631578947366\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.9600000000000001,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 20.833333333333332\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.97,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 20.61855670103093\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.98,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 20.408163265306122\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 0.99,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 20.2020202020202\n      },\n      {\n        \"Region\": \"Implausible High ROI\",\n        \"spend_share\": 1.0,\n        \"y2_plotted\": 100.0,\n        \"y_plotted\": 20.0\n      }\n    ],\n    \"data-bc8253e3c48623aad03f01294679ff76\": [\n      {\n        \"spend_share\": 0.0,\n        \"text\": \"//\",\n        \"y_plotted\": 19.0\n      }\n    ],\n    \"data-f554c31a2558f1fb7bd2e49aceab33ad\": [\n      {\n        \"channel_id\": \"1\",\n        \"channel_name\": \"tv\",\n        \"legend_label\": \"tv (Spend = 35.7%, ROI = 2.0)\",\n        \"roi_mean\": 1.967315147148984,\n        \"spend_share\": 0.35714285170068005,\n        \"y_plotted\": 19.0\n      },\n      {\n        \"channel_id\": \"2\",\n        \"channel_name\": \"paid_search\",\n        \"legend_label\": \"paid_search (Spend = 23.8%, ROI = 2.0)\",\n        \"roi_mean\": 2.0117559411977575,\n        \"spend_share\": 0.23809523962585072,\n        \"y_plotted\": 19.0\n      },\n      {\n        \"channel_id\": \"3\",\n        \"channel_name\": \"paid_social\",\n        \"legend_label\": \"paid_social (Spend = 16.7%, ROI = 1.4)\",\n        \"roi_mean\": 1.4349520384348318,\n        \"spend_share\": 0.1666666666666665,\n        \"y_plotted\": 19.0\n      },\n      {\n        \"channel_id\": \"4\",\n        \"channel_name\": \"programmatic_display\",\n        \"legend_label\": \"programmatic_display (Spend = 10.7%, ROI = 1.7)\",\n        \"roi_mean\": 1.665644499824378,\n        \"spend_share\": 0.10714285408163268,\n        \"y_plotted\": 19.0\n      },\n      {\n        \"channel_id\": \"5\",\n        \"channel_name\": \"online_video\",\n        \"legend_label\": \"online_video (Spend = 13.1%, ROI = 1.5)\",\n        \"roi_mean\": 1.455404769899557,\n        \"spend_share\": 0.13095238792517008,\n        \"y_plotted\": 19.0\n      }\n    ]\n  },\n  \"height\": 300,\n  \"layer\": [\n    {\n      \"data\": {\n        \"name\": \"data-a74ccb0a8022b4b8998d9adf9da64aab\"\n      },\n      \"encoding\": {\n        \"color\": {\n          \"field\": \"Region\",\n          \"legend\": {\n            \"labelFontSize\": 11,\n            \"orient\": \"right\",\n            \"symbolType\": \"square\",\n            \"title\": \"Diagnostic Thresholds\",\n            \"titleFontSize\": 11\n          },\n          \"scale\": {\n            \"domain\": [\n              \"Implausible High ROI\",\n              \"Implausible Low ROI\"\n            ],\n            \"range\": [\n              \"#1967d2\",\n              \"#f2994a\"\n            ]\n          },\n          \"type\": \"nominal\"\n        },\n        \"x\": {\n          \"axis\": {\n            \"format\": \"%\",\n            \"grid\": true,\n            \"title\": \"Spend %\"\n          },\n          \"field\": \"spend_share\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"axis\": {\n            \"labelExpr\": \"datum.value == 0.0 ? \u00270.0\u0027 : datum.value == 6.333333 ? \u00270.2\u0027 : datum.value == 12.666667 ? \u00270.4\u0027 : datum.value == 19.0 ? \u0027//\u0027 : datum.value == 20.0 ? \u002720\u0027 : datum.value == 40.0 ? \u002740\u0027 : datum.value == 60.0 ? \u002760\u0027 : datum.value == 80.0 ? \u002780\u0027 : datum.value == 100.0 ? \u0027100+\u0027 : \u0027\u0027\",\n            \"values\": [\n              0.0,\n              6.333333,\n              12.666667,\n              19.0,\n              20.0,\n              40.0,\n              60.0,\n              80.0,\n              100.0\n            ]\n          },\n          \"field\": \"y_plotted\",\n          \"scale\": {\n            \"clamp\": true,\n            \"domain\": [\n              0.0,\n              100.0\n            ]\n          },\n          \"title\": \"ROI\",\n          \"type\": \"quantitative\"\n        },\n        \"y2\": {\n          \"field\": \"y2_plotted\"\n        }\n      },\n      \"mark\": {\n        \"clip\": true,\n        \"opacity\": 0.15,\n        \"type\": \"area\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-a74ccb0a8022b4b8998d9adf9da64aab\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"spend_share\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"y_plotted\",\n          \"scale\": {\n            \"clamp\": true,\n            \"domain\": [\n              0.0,\n              100.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        }\n      },\n      \"mark\": {\n        \"clip\": true,\n        \"color\": \"#1967d2\",\n        \"strokeDash\": [\n          4,\n          4\n        ],\n        \"type\": \"line\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-4ad3baa8507e8b39d15e95120bba342e\"\n      },\n      \"encoding\": {\n        \"color\": {\n          \"field\": \"Region\",\n          \"legend\": null,\n          \"scale\": {\n            \"domain\": [\n              \"Implausible High ROI\",\n              \"Implausible Low ROI\"\n            ],\n            \"range\": [\n              \"#1967d2\",\n              \"#f2994a\"\n            ]\n          },\n          \"type\": \"nominal\"\n        },\n        \"x\": {\n          \"field\": \"spend_share\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"y_plotted\",\n          \"scale\": {\n            \"clamp\": true,\n            \"domain\": [\n              0.0,\n              100.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y2\": {\n          \"field\": \"y2_plotted\"\n        }\n      },\n      \"mark\": {\n        \"clip\": true,\n        \"opacity\": 0.15,\n        \"type\": \"area\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-4ad3baa8507e8b39d15e95120bba342e\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"spend_share\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"y2_plotted\",\n          \"scale\": {\n            \"clamp\": true,\n            \"domain\": [\n              0.0,\n              100.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        }\n      },\n      \"mark\": {\n        \"clip\": true,\n        \"color\": \"#f2994a\",\n        \"strokeDash\": [\n          4,\n          4\n        ],\n        \"type\": \"line\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-4f53cda18c2baa0c0354bb5f9a3ecbe5\"\n      },\n      \"encoding\": {\n        \"color\": {\n          \"field\": \"legend_label\",\n          \"legend\": null,\n          \"scale\": {\n            \"domain\": [\n              \"tv (Spend = 35.7%, ROI = 2.0)\",\n              \"paid_search (Spend = 23.8%, ROI = 2.0)\",\n              \"paid_social (Spend = 16.7%, ROI = 1.4)\",\n              \"programmatic_display (Spend = 10.7%, ROI = 1.7)\",\n              \"online_video (Spend = 13.1%, ROI = 1.5)\"\n            ],\n            \"range\": [\n              \"#185abc\",\n              \"#b31412\",\n              \"#ea8600\",\n              \"#137333\",\n              \"#c26401\",\n              \"#b80672\",\n              \"#7627bb\",\n              \"#098591\",\n              \"#669df6\",\n              \"#ee675c\",\n              \"#fcc934\",\n              \"#5bb974\",\n              \"#fa903e\",\n              \"#ff63b8\",\n              \"#af5cf7\",\n              \"#4ecde6\",\n              \"#8f4e06\",\n              \"#041e49\",\n              \"#c4cce1\",\n              \"#8d0053\"\n            ]\n          },\n          \"type\": \"nominal\"\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"channel_id\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"channel_name\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"spend_share\",\n            \"type\": \"quantitative\"\n          },\n          {\n            \"field\": \"roi_mean\",\n            \"type\": \"quantitative\"\n          }\n        ],\n        \"x\": {\n          \"field\": \"spend_share\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"y_plotted\",\n          \"scale\": {\n            \"clamp\": true,\n            \"domain\": [\n              0.0,\n              100.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        }\n      },\n      \"mark\": {\n        \"clip\": true,\n        \"filled\": true,\n        \"size\": 60,\n        \"type\": \"point\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-4f53cda18c2baa0c0354bb5f9a3ecbe5\"\n      },\n      \"encoding\": {\n        \"color\": {\n          \"field\": \"legend_label\",\n          \"legend\": null,\n          \"scale\": {\n            \"domain\": [\n              \"tv (Spend = 35.7%, ROI = 2.0)\",\n              \"paid_search (Spend = 23.8%, ROI = 2.0)\",\n              \"paid_social (Spend = 16.7%, ROI = 1.4)\",\n              \"programmatic_display (Spend = 10.7%, ROI = 1.7)\",\n              \"online_video (Spend = 13.1%, ROI = 1.5)\"\n            ],\n            \"range\": [\n              \"#185abc\",\n              \"#b31412\",\n              \"#ea8600\",\n              \"#137333\",\n              \"#c26401\",\n              \"#b80672\",\n              \"#7627bb\",\n              \"#098591\",\n              \"#669df6\",\n              \"#ee675c\",\n              \"#fcc934\",\n              \"#5bb974\",\n              \"#fa903e\",\n              \"#ff63b8\",\n              \"#af5cf7\",\n              \"#4ecde6\",\n              \"#8f4e06\",\n              \"#041e49\",\n              \"#c4cce1\",\n              \"#8d0053\"\n            ]\n          },\n          \"type\": \"nominal\"\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"channel_id\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"channel_name\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"spend_share\",\n            \"type\": \"quantitative\"\n          },\n          {\n            \"field\": \"roi_mean\",\n            \"type\": \"quantitative\"\n          }\n        ],\n        \"x\": {\n          \"field\": \"spend_share\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"y_plotted\",\n          \"scale\": {\n            \"clamp\": true,\n            \"domain\": [\n              0.0,\n              100.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        }\n      },\n      \"mark\": {\n        \"clip\": true,\n        \"filled\": true,\n        \"size\": 60,\n        \"type\": \"point\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-f554c31a2558f1fb7bd2e49aceab33ad\"\n      },\n      \"encoding\": {\n        \"color\": {\n          \"field\": \"legend_label\",\n          \"legend\": null,\n          \"scale\": {\n            \"domain\": [\n              \"tv (Spend = 35.7%, ROI = 2.0)\",\n              \"paid_search (Spend = 23.8%, ROI = 2.0)\",\n              \"paid_social (Spend = 16.7%, ROI = 1.4)\",\n              \"programmatic_display (Spend = 10.7%, ROI = 1.7)\",\n              \"online_video (Spend = 13.1%, ROI = 1.5)\"\n            ],\n            \"range\": [\n              \"#185abc\",\n              \"#b31412\",\n              \"#ea8600\",\n              \"#137333\",\n              \"#c26401\",\n              \"#b80672\",\n              \"#7627bb\",\n              \"#098591\",\n              \"#669df6\",\n              \"#ee675c\",\n              \"#fcc934\",\n              \"#5bb974\",\n              \"#fa903e\",\n              \"#ff63b8\",\n              \"#af5cf7\",\n              \"#4ecde6\",\n              \"#8f4e06\",\n              \"#041e49\",\n              \"#c4cce1\",\n              \"#8d0053\"\n            ]\n          },\n          \"type\": \"nominal\"\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"channel_id\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"channel_name\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"spend_share\",\n            \"type\": \"quantitative\"\n          },\n          {\n            \"field\": \"roi_mean\",\n            \"type\": \"quantitative\"\n          }\n        ],\n        \"x\": {\n          \"field\": \"spend_share\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"y_plotted\",\n          \"scale\": {\n            \"clamp\": true,\n            \"domain\": [\n              0.0,\n              100.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        }\n      },\n      \"mark\": {\n        \"clip\": false,\n        \"filled\": true,\n        \"size\": 60,\n        \"type\": \"point\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-bc8253e3c48623aad03f01294679ff76\"\n      },\n      \"encoding\": {\n        \"text\": {\n          \"field\": \"text\",\n          \"type\": \"nominal\"\n        },\n        \"x\": {\n          \"field\": \"spend_share\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"y_plotted\",\n          \"scale\": {\n            \"clamp\": true,\n            \"domain\": [\n              0.0,\n              100.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        }\n      },\n      \"mark\": {\n        \"align\": \"center\",\n        \"baseline\": \"middle\",\n        \"clip\": false,\n        \"color\": \"#666666\",\n        \"dx\": -1,\n        \"dy\": -1,\n        \"fontWeight\": \"bold\",\n        \"size\": 14,\n        \"type\": \"text\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-83b949cebacebd36167ec157330c1270\"\n      },\n      \"encoding\": {\n        \"color\": {\n          \"field\": \"legend_label\",\n          \"legend\": {\n            \"columns\": 2,\n            \"labelFontSize\": 11,\n            \"labelLimit\": 0,\n            \"orient\": \"bottom\",\n            \"symbolSize\": 100,\n            \"title\": \"Channels\",\n            \"titleFontSize\": 12\n          },\n          \"scale\": {\n            \"domain\": [\n              \"tv (Spend = 35.7%, ROI = 2.0)\",\n              \"paid_search (Spend = 23.8%, ROI = 2.0)\",\n              \"paid_social (Spend = 16.7%, ROI = 1.4)\",\n              \"programmatic_display (Spend = 10.7%, ROI = 1.7)\",\n              \"online_video (Spend = 13.1%, ROI = 1.5)\"\n            ],\n            \"range\": [\n              \"#185abc\",\n              \"#b31412\",\n              \"#ea8600\",\n              \"#137333\",\n              \"#c26401\",\n              \"#b80672\",\n              \"#7627bb\",\n              \"#098591\",\n              \"#669df6\",\n              \"#ee675c\",\n              \"#fcc934\",\n              \"#5bb974\",\n              \"#fa903e\",\n              \"#ff63b8\",\n              \"#af5cf7\",\n              \"#4ecde6\",\n              \"#8f4e06\",\n              \"#041e49\",\n              \"#c4cce1\",\n              \"#8d0053\"\n            ]\n          },\n          \"type\": \"nominal\"\n        },\n        \"x\": {\n          \"field\": \"spend_share\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"y_plotted\",\n          \"scale\": {\n            \"clamp\": true,\n            \"domain\": [\n              0.0,\n              100.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        }\n      },\n      \"mark\": {\n        \"filled\": true,\n        \"opacity\": 0,\n        \"size\": 0,\n        \"type\": \"point\"\n      }\n    }\n  ],\n  \"resolve\": {\n    \"scale\": {\n      \"color\": \"independent\"\n    }\n  },\n  \"width\": 400\n}");
+          vegaEmbed('#implausible-roi-chart', spec).catch(console.error);
+        })();
+      </script>
+    </chart>
+    
+
+    
+    
+    <chart class="recommendation-plot-container">
+      <div class="chart-title">Spend vs. Relative Credible Interval (High Variance ROI Check)</div>
+      
+      
+      <div class="status-banner-strip info advisory-warning-banner">
+        <span class="material-icons-outlined">info</span>
+        <p>This plot displays your media and reach and frequency channels according to their spend and Relative Credible Interval (RCI), a measure of their variance. Channels close to the boundary of the High Variance ROI region may be strong candidates for calibration.</p>
+      </div>
+      
+      
+      <chart-embed id="high-variance-chart"></chart-embed>
+      <script type="text/javascript">
+        (() => {
+          const spec = JSON.parse("{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.4.1.json\",\n  \"config\": {\n    \"view\": {\n      \"continuousHeight\": 300,\n      \"continuousWidth\": 300\n    }\n  },\n  \"datasets\": {\n    \"data-45af0f41c088db21dd32846385935183\": [\n      {\n        \"channel_id\": \"1\",\n        \"channel_name\": \"tv\",\n        \"legend_label\": \"tv (Spend = 35.7%, RCI = 0.35)\",\n        \"relative_width\": 0.35230014079372457,\n        \"spend_share\": 0.35714285170068005\n      },\n      {\n        \"channel_id\": \"2\",\n        \"channel_name\": \"paid_search\",\n        \"legend_label\": \"paid_search (Spend = 23.8%, RCI = 1.00)\",\n        \"relative_width\": 0.9969674814498689,\n        \"spend_share\": 0.23809523962585072\n      },\n      {\n        \"channel_id\": \"3\",\n        \"channel_name\": \"paid_social\",\n        \"legend_label\": \"paid_social (Spend = 16.7%, RCI = 0.90)\",\n        \"relative_width\": 0.8982299639828077,\n        \"spend_share\": 0.1666666666666665\n      },\n      {\n        \"channel_id\": \"4\",\n        \"channel_name\": \"programmatic_display\",\n        \"legend_label\": \"programmatic_display (Spend = 10.7%, RCI = 0.97)\",\n        \"relative_width\": 0.9743311030686148,\n        \"spend_share\": 0.10714285408163268\n      },\n      {\n        \"channel_id\": \"5\",\n        \"channel_name\": \"online_video\",\n        \"legend_label\": \"online_video (Spend = 13.1%, RCI = 0.85)\",\n        \"relative_width\": 0.8457446181989592,\n        \"spend_share\": 0.13095238792517008\n      }\n    ],\n    \"data-b89029fb92ac95a106ea55ee82c5737d\": [\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.0,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 10.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.01,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 10.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.02,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 10.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.03,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 10.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.04,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 10.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.05,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 10.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.060000000000000005,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 10.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.06999999999999999,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 10.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.08,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 10.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.09,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 10.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.09999999999999999,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 10.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.11,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 9.090909090909092\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.12,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 8.333333333333334\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.13,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 7.692307692307692\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.14,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 7.142857142857142\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.15000000000000002,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 6.666666666666666\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.16,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 6.25\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.17,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 5.88235294117647\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.18000000000000002,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 5.5555555555555545\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.19,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 5.2631578947368425\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.2,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 5.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.21000000000000002,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 4.761904761904762\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.22,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 4.545454545454546\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.23,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 4.3478260869565215\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.24000000000000002,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 4.166666666666666\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.25,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 4.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.26,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 3.846153846153846\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.27,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 3.7037037037037033\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.28,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 3.571428571428571\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.29000000000000004,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 3.4482758620689653\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.3,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 3.3333333333333335\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.31,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 3.2258064516129035\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.32,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 3.125\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.33,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 3.0303030303030303\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.34,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.941176470588235\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.35000000000000003,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.8571428571428568\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.36000000000000004,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.7777777777777772\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.37,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.7027027027027026\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.38,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.6315789473684212\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.39,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.564102564102564\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.4,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.5\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.41000000000000003,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.4390243902439024\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.42000000000000004,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.380952380952381\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.43,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.3255813953488373\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.44,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.272727272727273\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.45,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.2222222222222223\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.46,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.1739130434782608\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.47000000000000003,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.127659574468085\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.48000000000000004,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.083333333333333\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.49,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.0408163265306123\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.5,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 2.0\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.51,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.9607843137254901\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.52,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.923076923076923\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.53,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.8867924528301885\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.54,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.8518518518518516\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.55,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.8181818181818181\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.56,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.7857142857142856\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.5700000000000001,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.7543859649122806\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.5800000000000001,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.7241379310344827\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.59,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.6949152542372883\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.6,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.6666666666666667\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.61,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.639344262295082\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.62,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.6129032258064517\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.63,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.5873015873015872\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.64,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.5625\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.65,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.5384615384615383\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.66,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.5151515151515151\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.67,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.4925373134328357\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.68,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.4705882352941175\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.6900000000000001,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.4492753623188404\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.7000000000000001,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.4285714285714284\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.7100000000000001,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.408450704225352\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.72,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.3888888888888888\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.73,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.36986301369863\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.74,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.3513513513513513\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.75,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.3333333333333333\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.76,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.3157894736842106\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.77,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.2987012987012987\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.78,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.282051282051282\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.79,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.2658227848101264\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.8,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.25\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.81,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.2345679012345678\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.8200000000000001,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.2195121951219512\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.8300000000000001,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.2048192771084336\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.8400000000000001,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.1904761904761905\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.85,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.1764705882352942\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.86,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.1627906976744187\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.87,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.1494252873563218\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.88,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.1363636363636365\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.89,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.1235955056179776\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.9,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.1111111111111112\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.91,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.0989010989010988\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.92,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.0869565217391304\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.93,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.075268817204301\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.9400000000000001,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.0638297872340425\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.9500000000000001,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.0526315789473684\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.9600000000000001,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.0416666666666665\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.97,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.0309278350515465\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.98,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.0204081632653061\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 0.99,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.0101010101010102\n      },\n      {\n        \"Region\": \"High-Variance ROI\",\n        \"spend_share\": 1.0,\n        \"y2_plotted\": 10.0,\n        \"y_plotted\": 1.0\n      }\n    ]\n  },\n  \"height\": 300,\n  \"layer\": [\n    {\n      \"data\": {\n        \"name\": \"data-b89029fb92ac95a106ea55ee82c5737d\"\n      },\n      \"encoding\": {\n        \"color\": {\n          \"field\": \"Region\",\n          \"legend\": {\n            \"labelFontSize\": 11,\n            \"orient\": \"right\",\n            \"symbolType\": \"square\",\n            \"title\": \"Diagnostic Thresholds\",\n            \"titleFontSize\": 11\n          },\n          \"scale\": {\n            \"domain\": [\n              \"High-Variance ROI\"\n            ],\n            \"range\": [\n              \"#1967d2\"\n            ]\n          },\n          \"type\": \"nominal\"\n        },\n        \"x\": {\n          \"axis\": {\n            \"format\": \"%\",\n            \"grid\": true,\n            \"title\": \"Spend %\"\n          },\n          \"field\": \"spend_share\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"y_plotted\",\n          \"scale\": {\n            \"clamp\": true,\n            \"domain\": [\n              0.0,\n              10.0\n            ]\n          },\n          \"title\": \"Relative Credible Interval (RCI)\",\n          \"type\": \"quantitative\"\n        },\n        \"y2\": {\n          \"field\": \"y2_plotted\"\n        }\n      },\n      \"mark\": {\n        \"clip\": true,\n        \"opacity\": 0.15,\n        \"type\": \"area\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-b89029fb92ac95a106ea55ee82c5737d\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"spend_share\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"y_plotted\",\n          \"scale\": {\n            \"clamp\": true,\n            \"domain\": [\n              0.0,\n              10.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        }\n      },\n      \"mark\": {\n        \"clip\": true,\n        \"color\": \"#1967d2\",\n        \"strokeDash\": [\n          4,\n          4\n        ],\n        \"type\": \"line\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-45af0f41c088db21dd32846385935183\"\n      },\n      \"encoding\": {\n        \"color\": {\n          \"field\": \"legend_label\",\n          \"legend\": {\n            \"columns\": 2,\n            \"labelFontSize\": 11,\n            \"labelLimit\": 0,\n            \"orient\": \"bottom\",\n            \"symbolSize\": 100,\n            \"title\": \"Channels\",\n            \"titleFontSize\": 12\n          },\n          \"scale\": {\n            \"domain\": [\n              \"tv (Spend = 35.7%, RCI = 0.35)\",\n              \"paid_search (Spend = 23.8%, RCI = 1.00)\",\n              \"paid_social (Spend = 16.7%, RCI = 0.90)\",\n              \"programmatic_display (Spend = 10.7%, RCI = 0.97)\",\n              \"online_video (Spend = 13.1%, RCI = 0.85)\"\n            ],\n            \"range\": [\n              \"#185abc\",\n              \"#b31412\",\n              \"#ea8600\",\n              \"#137333\",\n              \"#c26401\",\n              \"#b80672\",\n              \"#7627bb\",\n              \"#098591\",\n              \"#669df6\",\n              \"#ee675c\",\n              \"#fcc934\",\n              \"#5bb974\",\n              \"#fa903e\",\n              \"#ff63b8\",\n              \"#af5cf7\",\n              \"#4ecde6\",\n              \"#8f4e06\",\n              \"#041e49\",\n              \"#c4cce1\",\n              \"#8d0053\"\n            ]\n          },\n          \"type\": \"nominal\"\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"channel_id\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"channel_name\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"spend_share\",\n            \"type\": \"quantitative\"\n          },\n          {\n            \"field\": \"relative_width\",\n            \"type\": \"quantitative\"\n          }\n        ],\n        \"x\": {\n          \"field\": \"spend_share\",\n          \"scale\": {\n            \"domain\": [\n              0,\n              1.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"relative_width\",\n          \"scale\": {\n            \"clamp\": true,\n            \"domain\": [\n              0.0,\n              10.0\n            ]\n          },\n          \"type\": \"quantitative\"\n        }\n      },\n      \"mark\": {\n        \"clip\": true,\n        \"filled\": true,\n        \"size\": 60,\n        \"type\": \"point\"\n      }\n    }\n  ],\n  \"resolve\": {\n    \"scale\": {\n      \"color\": \"independent\"\n    }\n  },\n  \"width\": 400\n}");
+          vegaEmbed('#high-variance-chart', spec).catch(console.error);
+        })();
+      </script>
+    </chart>
+    
+
+    
+    
+    <chart class="recommendation-plot-container">
+      <div class="chart-title">Correlation with Controls (Potential Bias Check)</div>
+      
+      
+      <div class="status-banner-strip info advisory-warning-banner">
+        <span class="material-icons-outlined">info</span>
+        <p>This plot displays your media and reach and frequency channels along with their correlation with your available controls.</p>
+      </div>
+      
+      
+      <chart-embed id="potential-bias-chart"></chart-embed>
+      <script type="text/javascript">
+        (() => {
+          const spec = JSON.parse("{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.4.1.json\",\n  \"config\": {\n    \"view\": {\n      \"continuousHeight\": 300,\n      \"continuousWidth\": 300\n    }\n  },\n  \"datasets\": {\n    \"data-14fbab1d1325af109e9cd46e4ce1c118\": [\n      {\n        \"label\": \"Individual Geo Correlation\",\n        \"x\": 0.0\n      },\n      {\n        \"label\": \"Max |Correlation|\",\n        \"x\": 0.0\n      }\n    ],\n    \"data-4f4024b10bcc075e938ac5bb0e3e5bba\": [\n      {\n        \"x1\": -0.1,\n        \"x2\": 0.1\n      }\n    ],\n    \"data-5a3b18231069e4a47ed44bb805a2be22\": [\n      {\n        \"abs_correlation\": 0.11184535835094458,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.11184535835094458,\n        \"fill_color\": \"#e6f4ea\",\n        \"geo\": \"market_04\",\n        \"is_max\": true,\n        \"pair\": \"online_video - local_home_sales\",\n        \"stroke_color\": \"#137333\"\n      },\n      {\n        \"abs_correlation\": 0.22020993251340842,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.22020993251340842,\n        \"fill_color\": \"#e6f4ea\",\n        \"geo\": \"market_06\",\n        \"is_max\": true,\n        \"pair\": \"online_video - sales_event\",\n        \"stroke_color\": \"#137333\"\n      },\n      {\n        \"abs_correlation\": 0.16601730205579052,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.16601730205579052,\n        \"fill_color\": \"#e6f4ea\",\n        \"geo\": \"market_07\",\n        \"is_max\": true,\n        \"pair\": \"paid_search - local_home_sales\",\n        \"stroke_color\": \"#137333\"\n      },\n      {\n        \"abs_correlation\": 0.8053882776431212,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.8053882776431212,\n        \"fill_color\": \"#e6f4ea\",\n        \"geo\": \"market_01\",\n        \"is_max\": true,\n        \"pair\": \"paid_search - sales_event\",\n        \"stroke_color\": \"#137333\"\n      },\n      {\n        \"abs_correlation\": 0.19008630654476072,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.19008630654476072,\n        \"fill_color\": \"#e6f4ea\",\n        \"geo\": \"market_03\",\n        \"is_max\": true,\n        \"pair\": \"paid_social - local_home_sales\",\n        \"stroke_color\": \"#137333\"\n      },\n      {\n        \"abs_correlation\": 0.681640927048444,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.681640927048444,\n        \"fill_color\": \"#e6f4ea\",\n        \"geo\": \"market_04\",\n        \"is_max\": true,\n        \"pair\": \"paid_social - sales_event\",\n        \"stroke_color\": \"#137333\"\n      },\n      {\n        \"abs_correlation\": 0.15197771378871633,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.15197771378871633,\n        \"fill_color\": \"#e6f4ea\",\n        \"geo\": \"market_04\",\n        \"is_max\": true,\n        \"pair\": \"programmatic_display - local_home_sales\",\n        \"stroke_color\": \"#137333\"\n      },\n      {\n        \"abs_correlation\": 0.6078932297646815,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.6078932297646815,\n        \"fill_color\": \"#e6f4ea\",\n        \"geo\": \"market_07\",\n        \"is_max\": true,\n        \"pair\": \"programmatic_display - sales_event\",\n        \"stroke_color\": \"#137333\"\n      },\n      {\n        \"abs_correlation\": 0.11896395016737604,\n        \"channel\": \"tv\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.11896395016737604,\n        \"fill_color\": \"#e6f4ea\",\n        \"geo\": \"market_06\",\n        \"is_max\": true,\n        \"pair\": \"tv - local_home_sales\",\n        \"stroke_color\": \"#137333\"\n      },\n      {\n        \"abs_correlation\": 0.48706804679415444,\n        \"channel\": \"tv\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.48706804679415444,\n        \"fill_color\": \"#e6f4ea\",\n        \"geo\": \"market_03\",\n        \"is_max\": true,\n        \"pair\": \"tv - sales_event\",\n        \"stroke_color\": \"#137333\"\n      }\n    ],\n    \"data-70ff2475ea8da18e1fa2da03d0ad866f\": [\n      {\n        \"abs_correlation\": 0.25014921801986334,\n        \"channel\": \"tv\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.25014921801986334,\n        \"geo\": \"market_01\",\n        \"is_max\": false,\n        \"pair\": \"tv - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.012944907989235513,\n        \"channel\": \"tv\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.012944907989235513,\n        \"geo\": \"market_01\",\n        \"is_max\": false,\n        \"pair\": \"tv - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.8053882776431212,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.8053882776431212,\n        \"geo\": \"market_01\",\n        \"is_max\": true,\n        \"pair\": \"paid_search - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.032833917791873946,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.032833917791873946,\n        \"geo\": \"market_01\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.6626635327557293,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.6626635327557293,\n        \"geo\": \"market_01\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.1756378188127526,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.1756378188127526,\n        \"geo\": \"market_01\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.42763634758902,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.42763634758902,\n        \"geo\": \"market_01\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.027402357080336733,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.027402357080336733,\n        \"geo\": \"market_01\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.13080659111522333,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.13080659111522333,\n        \"geo\": \"market_01\",\n        \"is_max\": false,\n        \"pair\": \"online_video - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.032628261222690774,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.032628261222690774,\n        \"geo\": \"market_01\",\n        \"is_max\": false,\n        \"pair\": \"online_video - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.2515888019502786,\n        \"channel\": \"tv\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.2515888019502786,\n        \"geo\": \"market_02\",\n        \"is_max\": false,\n        \"pair\": \"tv - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.019535785812215687,\n        \"channel\": \"tv\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.019535785812215687,\n        \"geo\": \"market_02\",\n        \"is_max\": false,\n        \"pair\": \"tv - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.7071114606739239,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.7071114606739239,\n        \"geo\": \"market_02\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.024186905782650096,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.024186905782650096,\n        \"geo\": \"market_02\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.4729079677655773,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.4729079677655773,\n        \"geo\": \"market_02\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.008762770816859129,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.008762770816859129,\n        \"geo\": \"market_02\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.5095858332070489,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.5095858332070489,\n        \"geo\": \"market_02\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.11750841921215094,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.11750841921215094,\n        \"geo\": \"market_02\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.16302295084617136,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.16302295084617136,\n        \"geo\": \"market_02\",\n        \"is_max\": false,\n        \"pair\": \"online_video - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.0005587094761236294,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.0005587094761236294,\n        \"geo\": \"market_02\",\n        \"is_max\": false,\n        \"pair\": \"online_video - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.48706804679415444,\n        \"channel\": \"tv\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.48706804679415444,\n        \"geo\": \"market_03\",\n        \"is_max\": true,\n        \"pair\": \"tv - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.044799537183188395,\n        \"channel\": \"tv\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.044799537183188395,\n        \"geo\": \"market_03\",\n        \"is_max\": false,\n        \"pair\": \"tv - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.7762925146696422,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.7762925146696422,\n        \"geo\": \"market_03\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.058225198798396056,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.058225198798396056,\n        \"geo\": \"market_03\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.5795583931400268,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.5795583931400268,\n        \"geo\": \"market_03\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.19008630654476072,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.19008630654476072,\n        \"geo\": \"market_03\",\n        \"is_max\": true,\n        \"pair\": \"paid_social - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.47689202354389026,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.47689202354389026,\n        \"geo\": \"market_03\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.09112955731330677,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.09112955731330677,\n        \"geo\": \"market_03\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.20341988376764697,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.20341988376764697,\n        \"geo\": \"market_03\",\n        \"is_max\": false,\n        \"pair\": \"online_video - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.09474768345294739,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.09474768345294739,\n        \"geo\": \"market_03\",\n        \"is_max\": false,\n        \"pair\": \"online_video - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.3502305964736154,\n        \"channel\": \"tv\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.3502305964736154,\n        \"geo\": \"market_04\",\n        \"is_max\": false,\n        \"pair\": \"tv - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.052594678406377555,\n        \"channel\": \"tv\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.052594678406377555,\n        \"geo\": \"market_04\",\n        \"is_max\": false,\n        \"pair\": \"tv - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.7916849956521033,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.7916849956521033,\n        \"geo\": \"market_04\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.03882582385242709,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.03882582385242709,\n        \"geo\": \"market_04\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.681640927048444,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.681640927048444,\n        \"geo\": \"market_04\",\n        \"is_max\": true,\n        \"pair\": \"paid_social - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.12149859686125047,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.12149859686125047,\n        \"geo\": \"market_04\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.5244540368833215,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.5244540368833215,\n        \"geo\": \"market_04\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.15197771378871633,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.15197771378871633,\n        \"geo\": \"market_04\",\n        \"is_max\": true,\n        \"pair\": \"programmatic_display - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.15871351739382603,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.15871351739382603,\n        \"geo\": \"market_04\",\n        \"is_max\": false,\n        \"pair\": \"online_video - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.11184535835094458,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.11184535835094458,\n        \"geo\": \"market_04\",\n        \"is_max\": true,\n        \"pair\": \"online_video - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.35692100702367074,\n        \"channel\": \"tv\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.35692100702367074,\n        \"geo\": \"market_05\",\n        \"is_max\": false,\n        \"pair\": \"tv - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.011678995439203498,\n        \"channel\": \"tv\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.011678995439203498,\n        \"geo\": \"market_05\",\n        \"is_max\": false,\n        \"pair\": \"tv - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.7897658902975453,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.7897658902975453,\n        \"geo\": \"market_05\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.05937084031396217,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.05937084031396217,\n        \"geo\": \"market_05\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.49466118936559045,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.49466118936559045,\n        \"geo\": \"market_05\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.05433062195400819,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.05433062195400819,\n        \"geo\": \"market_05\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.5326169945983338,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.5326169945983338,\n        \"geo\": \"market_05\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.1240458165209679,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.1240458165209679,\n        \"geo\": \"market_05\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.14263222711033502,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.14263222711033502,\n        \"geo\": \"market_05\",\n        \"is_max\": false,\n        \"pair\": \"online_video - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.020251175574468615,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.020251175574468615,\n        \"geo\": \"market_05\",\n        \"is_max\": false,\n        \"pair\": \"online_video - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.3106847780229014,\n        \"channel\": \"tv\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.3106847780229014,\n        \"geo\": \"market_06\",\n        \"is_max\": false,\n        \"pair\": \"tv - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.11896395016737604,\n        \"channel\": \"tv\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.11896395016737604,\n        \"geo\": \"market_06\",\n        \"is_max\": true,\n        \"pair\": \"tv - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.7887707250178628,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.7887707250178628,\n        \"geo\": \"market_06\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.02756415867701371,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.02756415867701371,\n        \"geo\": \"market_06\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.5633264695047988,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.5633264695047988,\n        \"geo\": \"market_06\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.017127794179189408,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.017127794179189408,\n        \"geo\": \"market_06\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.5173228545633193,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.5173228545633193,\n        \"geo\": \"market_06\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.0447317695892593,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.0447317695892593,\n        \"geo\": \"market_06\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.22020993251340842,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.22020993251340842,\n        \"geo\": \"market_06\",\n        \"is_max\": true,\n        \"pair\": \"online_video - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.0749098986807933,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.0749098986807933,\n        \"geo\": \"market_06\",\n        \"is_max\": false,\n        \"pair\": \"online_video - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.23441673704627064,\n        \"channel\": \"tv\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.23441673704627064,\n        \"geo\": \"market_07\",\n        \"is_max\": false,\n        \"pair\": \"tv - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.07539577382363509,\n        \"channel\": \"tv\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.07539577382363509,\n        \"geo\": \"market_07\",\n        \"is_max\": false,\n        \"pair\": \"tv - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.7917508875578787,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.7917508875578787,\n        \"geo\": \"market_07\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.16601730205579052,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.16601730205579052,\n        \"geo\": \"market_07\",\n        \"is_max\": true,\n        \"pair\": \"paid_search - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.614070788633339,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.614070788633339,\n        \"geo\": \"market_07\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.10607666821112999,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.10607666821112999,\n        \"geo\": \"market_07\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.6078932297646815,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.6078932297646815,\n        \"geo\": \"market_07\",\n        \"is_max\": true,\n        \"pair\": \"programmatic_display - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.14950289030226926,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.14950289030226926,\n        \"geo\": \"market_07\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.06064902566144333,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.06064902566144333,\n        \"geo\": \"market_07\",\n        \"is_max\": false,\n        \"pair\": \"online_video - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.10052797843935282,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.10052797843935282,\n        \"geo\": \"market_07\",\n        \"is_max\": false,\n        \"pair\": \"online_video - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.3681993366984485,\n        \"channel\": \"tv\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.3681993366984485,\n        \"geo\": \"market_08\",\n        \"is_max\": false,\n        \"pair\": \"tv - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.05251427433799489,\n        \"channel\": \"tv\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.05251427433799489,\n        \"geo\": \"market_08\",\n        \"is_max\": false,\n        \"pair\": \"tv - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.7768700575011958,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.7768700575011958,\n        \"geo\": \"market_08\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.009843535948988569,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.009843535948988569,\n        \"geo\": \"market_08\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.5779895470470396,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.5779895470470396,\n        \"geo\": \"market_08\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.11950910524149919,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.11950910524149919,\n        \"geo\": \"market_08\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.5017349127969185,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.5017349127969185,\n        \"geo\": \"market_08\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.10240749634193347,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.10240749634193347,\n        \"geo\": \"market_08\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.13873936850957352,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.13873936850957352,\n        \"geo\": \"market_08\",\n        \"is_max\": false,\n        \"pair\": \"online_video - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.06055897903799624,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.06055897903799624,\n        \"geo\": \"market_08\",\n        \"is_max\": false,\n        \"pair\": \"online_video - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.16379934129610818,\n        \"channel\": \"tv\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.16379934129610818,\n        \"geo\": \"market_09\",\n        \"is_max\": false,\n        \"pair\": \"tv - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.07401535300535009,\n        \"channel\": \"tv\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.07401535300535009,\n        \"geo\": \"market_09\",\n        \"is_max\": false,\n        \"pair\": \"tv - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.7794765255284053,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.7794765255284053,\n        \"geo\": \"market_09\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.0523691127037912,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.0523691127037912,\n        \"geo\": \"market_09\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.6032252022343771,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.6032252022343771,\n        \"geo\": \"market_09\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.01999041479380405,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.01999041479380405,\n        \"geo\": \"market_09\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.5235423959914645,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.5235423959914645,\n        \"geo\": \"market_09\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.141360747897627,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.141360747897627,\n        \"geo\": \"market_09\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.07780624678503283,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.07780624678503283,\n        \"geo\": \"market_09\",\n        \"is_max\": false,\n        \"pair\": \"online_video - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.08811849340659526,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.08811849340659526,\n        \"geo\": \"market_09\",\n        \"is_max\": false,\n        \"pair\": \"online_video - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.13788200052550847,\n        \"channel\": \"tv\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.13788200052550847,\n        \"geo\": \"market_10\",\n        \"is_max\": false,\n        \"pair\": \"tv - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.013561371920512459,\n        \"channel\": \"tv\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.013561371920512459,\n        \"geo\": \"market_10\",\n        \"is_max\": false,\n        \"pair\": \"tv - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.7701177954332531,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.7701177954332531,\n        \"geo\": \"market_10\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.02310702036258029,\n        \"channel\": \"paid_search\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.02310702036258029,\n        \"geo\": \"market_10\",\n        \"is_max\": false,\n        \"pair\": \"paid_search - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.6131238043881837,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.6131238043881837,\n        \"geo\": \"market_10\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.1739801943209338,\n        \"channel\": \"paid_social\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": 0.1739801943209338,\n        \"geo\": \"market_10\",\n        \"is_max\": false,\n        \"pair\": \"paid_social - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.6056633489949184,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.6056633489949184,\n        \"geo\": \"market_10\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.036710334564385716,\n        \"channel\": \"programmatic_display\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.036710334564385716,\n        \"geo\": \"market_10\",\n        \"is_max\": false,\n        \"pair\": \"programmatic_display - local_home_sales\"\n      },\n      {\n        \"abs_correlation\": 0.18306627337658865,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"sales_event\",\n        \"correlation\": 0.18306627337658865,\n        \"geo\": \"market_10\",\n        \"is_max\": false,\n        \"pair\": \"online_video - sales_event\"\n      },\n      {\n        \"abs_correlation\": 0.03184414379060834,\n        \"channel\": \"online_video\",\n        \"control_variable\": \"local_home_sales\",\n        \"correlation\": -0.03184414379060834,\n        \"geo\": \"market_10\",\n        \"is_max\": false,\n        \"pair\": \"online_video - local_home_sales\"\n      }\n    ],\n    \"data-8c7879db461a2bb2cc67c5525e0cb164\": [\n      {\n        \"x\": -0.1\n      }\n    ],\n    \"data-fbe2aa95e7fc12b3f2c82bb936a519e3\": [\n      {\n        \"x\": 0.1\n      }\n    ]\n  },\n  \"height\": 300,\n  \"layer\": [\n    {\n      \"data\": {\n        \"name\": \"data-4f4024b10bcc075e938ac5bb0e3e5bba\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"x1\",\n          \"type\": \"quantitative\"\n        },\n        \"x2\": {\n          \"field\": \"x2\"\n        }\n      },\n      \"mark\": {\n        \"color\": \"#1967d2\",\n        \"opacity\": 0.08,\n        \"type\": \"rect\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-8c7879db461a2bb2cc67c5525e0cb164\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"x\",\n          \"type\": \"quantitative\"\n        }\n      },\n      \"mark\": {\n        \"color\": \"#ea4335\",\n        \"strokeDash\": [\n          4,\n          4\n        ],\n        \"type\": \"rule\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-fbe2aa95e7fc12b3f2c82bb936a519e3\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"x\",\n          \"type\": \"quantitative\"\n        }\n      },\n      \"mark\": {\n        \"color\": \"#ea4335\",\n        \"strokeDash\": [\n          4,\n          4\n        ],\n        \"type\": \"rule\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-70ff2475ea8da18e1fa2da03d0ad866f\"\n      },\n      \"encoding\": {\n        \"tooltip\": [\n          {\n            \"field\": \"channel\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"control_variable\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"geo\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"correlation\",\n            \"type\": \"quantitative\"\n          }\n        ],\n        \"x\": {\n          \"field\": \"correlation\",\n          \"scale\": {\n            \"domain\": [\n              -0.8553882776431212,\n              0.8553882776431212\n            ]\n          },\n          \"title\": \"Pearson Correlation\",\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"pair\",\n          \"title\": null,\n          \"type\": \"nominal\"\n        }\n      },\n      \"mark\": {\n        \"clip\": true,\n        \"color\": \"#1976d2\",\n        \"filled\": true,\n        \"opacity\": 0.6,\n        \"size\": 40,\n        \"type\": \"point\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-5a3b18231069e4a47ed44bb805a2be22\"\n      },\n      \"encoding\": {\n        \"fill\": {\n          \"field\": \"fill_color\",\n          \"scale\": null,\n          \"type\": \"nominal\"\n        },\n        \"stroke\": {\n          \"field\": \"stroke_color\",\n          \"scale\": null,\n          \"type\": \"nominal\"\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"channel\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"control_variable\",\n            \"type\": \"nominal\"\n          },\n          {\n            \"field\": \"correlation\",\n            \"type\": \"quantitative\"\n          }\n        ],\n        \"x\": {\n          \"field\": \"correlation\",\n          \"scale\": {\n            \"domain\": [\n              -0.8553882776431212,\n              0.8553882776431212\n            ]\n          },\n          \"type\": \"quantitative\"\n        },\n        \"y\": {\n          \"field\": \"pair\",\n          \"type\": \"nominal\"\n        }\n      },\n      \"mark\": {\n        \"clip\": true,\n        \"shape\": \"diamond\",\n        \"size\": 120,\n        \"strokeWidth\": 2,\n        \"type\": \"point\"\n      }\n    },\n    {\n      \"data\": {\n        \"name\": \"data-14fbab1d1325af109e9cd46e4ce1c118\"\n      },\n      \"encoding\": {\n        \"color\": {\n          \"field\": \"label\",\n          \"legend\": {\n            \"title\": null\n          },\n          \"scale\": {\n            \"domain\": [\n              \"Individual Geo Correlation\",\n              \"Max |Correlation|\"\n            ],\n            \"range\": [\n              \"#1976d2\",\n              \"#808080\"\n            ]\n          },\n          \"type\": \"nominal\"\n        },\n        \"shape\": {\n          \"field\": \"label\",\n          \"legend\": {\n            \"symbolSize\": 100,\n            \"title\": null\n          },\n          \"scale\": {\n            \"domain\": [\n              \"Individual Geo Correlation\",\n              \"Max |Correlation|\"\n            ],\n            \"range\": [\n              \"circle\",\n              \"diamond\"\n            ]\n          },\n          \"type\": \"nominal\"\n        },\n        \"x\": {\n          \"field\": \"x\",\n          \"scale\": {\n            \"domain\": [\n              -0.8553882776431212,\n              0.8553882776431212\n            ]\n          },\n          \"type\": \"quantitative\"\n        }\n      },\n      \"mark\": {\n        \"opacity\": 0,\n        \"size\": 0,\n        \"type\": \"circle\"\n      }\n    }\n  ],\n  \"width\": 400\n}");
+          vegaEmbed('#potential-bias-chart', spec).catch(console.error);
+        })();
+      </script>
+    </chart>
+    
+  </charts>
+  
+</card>
+      
+    </cards>
+  </body>
+</html>
