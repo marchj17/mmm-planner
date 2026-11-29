@@ -8,7 +8,8 @@ set in advance, fits Google's [Meridian](https://github.com/google/meridian) to 
 scores every estimate against the known truth. A Streamlit planner lets a non-analyst move
 budget between channels and see the projected effect with its uncertainty.
 
-**Read the case study: [docs/case-study.md](docs/case-study.md).**
+**Try the planner: [mmm-scenario-planner.streamlit.app](https://mmm-scenario-planner.streamlit.app)**
+· **Read the case study: [docs/case-study.md](docs/case-study.md)**
 
 ![Model estimate divided by the truth, for every channel in all six categories](figures/case_study/accuracy_all_categories.png)
 

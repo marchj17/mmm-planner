@@ -165,7 +165,8 @@ and calibrate with several.
 
 ![Planner headline: moving $500K from paid social to TV for the automotive brand](images/planner_headline.png)
 
-The planner (`streamlit run app/planner.py`) is built for a marketing VP. Pick a category and
+The planner ([live here](https://mmm-scenario-planner.streamlit.app), or `streamlit run
+app/planner.py` locally) is built for a marketing VP. Pick a category and
 drag each channel's budget, and it shows:
 
 - extra outcomes from media under the new plan, with a likely range;
