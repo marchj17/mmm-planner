@@ -20,8 +20,8 @@ Interval barely narrower than the prior's (at least 80% as wide), so the data pi
   Out-of-home, saturation point: 98% of prior width
 
 Cheapest next dollar (marginal cost per transaction, lowest first):
-  True  TV $3, Radio $4, Paid social $5, Online video $5, Out-of-home $8
-  Model Radio $3, TV $4, Online video $4, Paid social $5, Out-of-home $5
+  True  TV $2.56, Radio $3.77, Paid social $4.51, Online video $5.30, Out-of-home $8.31
+  Model Radio $2.91, TV $3.86, Online video $4.03, Paid social $4.89, Out-of-home $5.39
 
 Every estimate:
        label          measure  truth  estimate  ci_lo  ci_hi  inside_90pct
