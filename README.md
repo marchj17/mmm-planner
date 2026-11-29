@@ -117,3 +117,7 @@ Category keys: `financial_services`, `healthcare`, `automotive`, `car_insurance`
 Built on [Google Meridian](https://github.com/google/meridian) (Apache 2.0) and
 [Streamlit](https://streamlit.io). Data sources for the simulation are cited in
 [docs/assumptions.md](docs/assumptions.md).
+
+## License
+
+[MIT](LICENSE).
