@@ -804,6 +804,47 @@ stay in the repo as a case-study chapter on what one unlucky experiment does.
 
 ---
 
+## Quick-service restaurant model (Phase 5)
+
+Fit with Meridian 2.2.0 defaults and automatic knot selection (50 knots), with both non-media
+factors as controls. Run with the long, smaller-step settings from the start
+(`--aks --long --target-accept 0.95`, `models/quick_service_restaurants/aks_long_target_accept_0.95/`),
+because the previous two categories needed them. No short run, no lift test.
+
+| Check | Result |
+|---|---|
+| Sampling | 10 chains x 5,000 steps, 35.8 min |
+| Worst R-hat | 1.013 (baseline); media parameters 1.007 or lower |
+| Lowest effective sample size | 618 (baseline) |
+| Divergent draws | 118 of 20,000 (0.59%) |
+| Meridian's checks | Pass (all five) |
+
+**Validation (`validation/`): good, with one channel off.** 18 of 20 true values (4 measures
+x 5 channels) are inside the 90% intervals, and so is media's share of transactions (14.0%
+vs. a true 13.4%). Both misses are TV:
+
+| TV | Truth | Model (90% interval) |
+|---|---|---|
+| Average cost per transaction | $1.80 | $2.40 ($1.75–3.26), inside |
+| Marginal cost per transaction | $2.56 | $3.86 ($2.81–5.70), outside |
+| Carryover (weekly decay) | 0.50 | 0.32 (0.15–0.47), outside |
+| Saturation point | 2.0 | 1.48 (0.77–2.45), inside |
+
+The model gives TV about 25% too little credit, and too little of it lingers into later weeks.
+At today's budget, the true TV curve sits at the top edge of the model's range.
+
+Cheapest next dollar: the truth is TV ($2.56), then radio ($3.77). The model has radio ($2.91)
+then TV ($3.86). Radio's range is very wide ($1.26–8.43) because it is about 3% of the budget,
+so its first place rests on little data. The model also swaps social and video (true $4.51 and
+$5.30; model $4.89 and $4.03). Out-of-home is last in both.
+
+**Decision:** in the scenario planner with `planner_model: aks_long_target_accept_0.95`. This
+follows the financial services precedent: the model's average costs are close, and its one
+ranking error comes with wide intervals and a note in the planner. The planner now shows cents
+for costs under $20, because whole dollars hid the differences at about $2 per transaction.
+
+---
+
 ## Across categories: saturation points come from the prior (QA, 2026-11-29)
 
 Comparing the four planner models side by side shows a pattern no single category does. The
@@ -817,17 +858,24 @@ whatever the truth is (0.4 to 2.5), close to Meridian's default prior (centered 
 | Healthcare (calibrated) | 0.5 / 0.73 | 2.17 | 2.0 / 1.88 | 1.04 |
 | Automotive | 0.5 / 1.10 | 1.69 | 2.2 / 1.64 | 0.92 |
 | Car insurance | 0.6 / 1.17 | 1.91 | 1.8 / 0.89 | 0.78 |
+| Quick-service restaurants (added after the QA) | no search | n/a | 2.0 / 1.48 | 1.33 |
 
 - Search was set to saturate early in every category (an assumption, see each category's
   table), and its saturation point is overestimated every time. A model that thinks search
   saturates later reads the same observed response as a straighter curve, so it infers a
   smaller total effect. Search's average cost comes out 1.1–2.2x the truth in all four.
 - TV was set to saturate late, and its estimate is pulled down every time. Its average-cost
-  error goes the other way but is small, except in car insurance (0.78x).
-- Across all 17 channels, the lower a channel's true saturation point, the more the model
-  overstates its average cost (correlation of the logs: −0.51).
-- Marginal cost is not more accurate in general: across all 17 channels its typical error is
-  about 32%, vs. about 20% for average cost. For search and TV it is closer in 5 of 8 cases.
+  error has no consistent direction: small in three categories, 0.78x in car insurance and
+  1.33x in restaurants.
+- Across the first four categories' 17 channels, the lower a channel's true saturation point,
+  the more the model overstates its average cost (correlation of the logs: −0.51). Restaurants
+  don't follow it: out-of-home saturates early but gets slightly too much credit (0.83x), and
+  TV saturates late but gets too little (1.33x). With them, the correlation over 22 channels
+  weakens to −0.33. The search pattern above still holds; restaurants have no search.
+- Marginal cost is not more accurate in general. Typical error (the median channel's "times
+  off" factor) across the first 17 channels is about 32%, vs. about 20% for average cost; over
+  all 22, it is 32% vs. 24%. For search and TV, marginal cost is closer in 5 of the first 8
+  cases.
 
 This is a cause of the paid search misses in healthcare and car insurance. It probably adds
 to the confounding with illness described for healthcare, and it is not a code error. In

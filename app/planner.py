@@ -42,6 +42,10 @@ def money(x):
     return f"${x / 1e6:,.2f}M"
 
 
+def dollars(x):
+    return f"${x:,.2f}" if abs(x) < 20 else f"${x:,.0f}"  # cents for small costs (about $2 per transaction)
+
+
 def slider_key(cat, ch):
     return f"budget:{cat.key}:{ch}"
 
@@ -78,7 +82,7 @@ US = f"{U}s"                  # e.g. "accounts"
 for test in cat.lift_tests:
     st.caption(f"**{cat.channel_labels[test['channel']]} is calibrated with an experiment.** "
                f"A simulated geo holdout test ({test['test_start']} to {test['test_end']}) "
-               f"measured about ${1 / test['measured_roi']:,.0f} per {U}, and the model "
+               f"measured about {dollars(1 / test['measured_roi'])} per {U}, and the model "
                "used it as its starting belief for that channel.")
 
 # ---------------------------------------------------------------------------
@@ -148,10 +152,10 @@ with c4:
     with np.errstate(divide="ignore"):
         cost = sc.summarize(np.where(r.total_new > 0, r.total_budget / r.total_new, np.inf))
     st.metric(f"Average cost per extra {U}",
-              f"${cost['median']:,.0f}" if np.isfinite(cost["median"]) else "–",
+              dollars(cost["median"]) if np.isfinite(cost["median"]) else "–",
               help=f"Total media budget divided by the extra {US} it produces.")
     if show_truth and r.true_total_new > 0:
-        st.caption(f"True: ${r.total_budget / r.true_total_new:,.0f}")
+        st.caption(f"True: {dollars(r.total_budget / r.true_total_new)}")
 
 if changed:
     sentence = (f"The model expects this plan to deliver **{change['median']:+,.0f} "
@@ -266,9 +270,9 @@ for ch in cat.channels:
     mc, true_mc = sc.marginal_cost(cat, ch, budgets[ch])
     st.markdown(f"**{cat.channel_labels[ch]}** · {money(budgets[ch])} in your plan "
                 f"(today {money(cat.current_spend[ch])})")
-    st.caption(f"Next {U} at this budget: about **${mc['median']:,.0f}** "
-               f"(likely ${mc['low']:,.0f} to ${mc['high']:,.0f})"
-               + (f" · True: ${true_mc:,.0f}" if show_truth else ""))
+    st.caption(f"Next {U} at this budget: about **{dollars(mc['median'])}** "
+               f"(likely {dollars(mc['low'])} to {dollars(mc['high'])})"
+               + (f" · True: {dollars(true_mc)}" if show_truth else ""))
     st.altair_chart(alt.layer(*chart_layers).properties(height=240), width="stretch")
 
 # ---------------------------------------------------------------------------

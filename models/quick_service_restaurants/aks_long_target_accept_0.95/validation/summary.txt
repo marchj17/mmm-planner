@@ -1,0 +1,47 @@
+Validation: Quick-service restaurants (Dunmarrow Burgers)
+Fit: models/quick_service_restaurants/aks_long_target_accept_0.95
+Estimates are posterior medians; intervals are 90% credible intervals.
+
+True value inside the model's 90% interval:
+  Average cost per transaction: 5 of 5 (missed: none)
+  Marginal cost per transaction: 4 of 5 (missed: TV)
+  Carryover (weekly decay): 4 of 5 (missed: TV)
+  Saturation point: 5 of 5 (missed: none)
+  Media share of transactions: estimate 14.0% (90%: 10.4-19.5%), true 13.4% -> inside
+
+Interval barely narrower than the prior's (at least 80% as wide), so the data pinned it down only loosely:
+  TV, saturation point: 85% of prior width
+  Radio, carryover (weekly decay): 83% of prior width
+  Radio, saturation point: 98% of prior width
+  Paid social, carryover (weekly decay): 97% of prior width
+  Paid social, saturation point: 97% of prior width
+  Online video, saturation point: 85% of prior width
+  Out-of-home, carryover (weekly decay): 102% of prior width
+  Out-of-home, saturation point: 98% of prior width
+
+Cheapest next dollar (marginal cost per transaction, lowest first):
+  True  TV $3, Radio $4, Paid social $5, Online video $5, Out-of-home $8
+  Model Radio $3, TV $4, Online video $4, Paid social $5, Out-of-home $5
+
+Every estimate:
+       label          measure  truth  estimate  ci_lo  ci_hi  inside_90pct
+          TV         avg_cost   1.80      2.40   1.75   3.26          True
+          TV    marginal_cost   2.56      3.86   2.81   5.70         False
+          TV            decay   0.50      0.32   0.15   0.47         False
+          TV saturation_point   2.00      1.48   0.77   2.45          True
+       Radio         avg_cost   2.00      1.50   0.72   3.73          True
+       Radio    marginal_cost   3.77      2.91   1.26   8.43          True
+       Radio            decay   0.30      0.34   0.04   0.80          True
+       Radio saturation_point   0.90      0.97   0.19   2.19          True
+ Paid social         avg_cost   2.20      2.19   1.07   4.89          True
+ Paid social    marginal_cost   4.51      4.89   2.73  11.99          True
+ Paid social            decay   0.20      0.34   0.03   0.91          True
+ Paid social saturation_point   1.00      0.96   0.24   2.13          True
+Online video         avg_cost   2.80      1.87   1.05   3.33          True
+Online video    marginal_cost   5.30      4.03   2.32   8.59          True
+Online video            decay   0.30      0.41   0.18   0.62          True
+Online video saturation_point   1.00      0.79   0.21   1.94          True
+ Out-of-home         avg_cost   3.20      2.64   1.07   5.83          True
+ Out-of-home    marginal_cost   8.31      5.39   2.28  14.75          True
+ Out-of-home            decay   0.30      0.54   0.03   0.96          True
+ Out-of-home saturation_point   0.60      1.06   0.23   2.20          True

@@ -436,6 +436,7 @@ categories:
     outcome: "transactions"            # guest transactions: in store, drive-thru and digital
     outcome_label: "Transactions"
     outcome_unit: "transaction"
+    planner_model: aks_long_target_accept_0.95  # automatic knots, long run, smaller steps
     random_seed: 20261129
 
     geos:
